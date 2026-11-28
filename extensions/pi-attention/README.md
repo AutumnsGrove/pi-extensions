@@ -106,10 +106,12 @@ It holds the agent's last message, so treat it as a session artifact rather than
 something to publish. Past 1 MB the file keeps its newest half. `/attention log`
 prints the tail.
 
-The log is the input to a real calibration pass: use the extension for a while,
-go back through the sessions it points at, label what each decision should have
-been, and replay those cases through a candidate cascade. That measurement is not
-built yet — see the follow-up issue.
+The log is the input to the calibration pass: the [bench](bench/README.md) replays
+labelled cases from it, and `pnpm attention:bench` scores the current cascade
+against them. The measurement it reports today is blunt — 90 of 208 banner cases
+agree with their label, and 118 bannered with nothing for the user to do — which
+is why the defaults have not been moved: the noise is in the rules, and settling
+it is [#94](https://github.com/AutumnsGrove/pi-extensions/issues/94)'s job.
 
 ## What sounds and notify do with it
 
@@ -152,6 +154,7 @@ issue names, handled with a turn counter instead of an assumption about order.
 | `config.ts` | `settings.attention` parsing and validation |
 | `log.ts` | JSONL verdict log, rotation, and `/attention log` output |
 | `types.ts` | States, turn facts, verdict records |
+| `bench/` | Labelled cases from the verdict log, and the offline replay that scores them |
 
 Classifier resolution and the cascade live in
 [`_shared/classifier.ts`](../_shared/classifier.ts), shared with

@@ -53,7 +53,8 @@
 		"cost": "node extensions/cost-tracker/cli.ts",
 		"themes": "node themes/generate.ts",
 		"themes:check": "node themes/generate.ts --check",
-		"pi-review:sync": "node extensions/pi-review/sync.ts"
+		"pi-review:sync": "node extensions/pi-review/sync.ts",
+		"attention:bench": "node extensions/pi-attention/bench/cli.ts"
 	},
 	"dependencies": {
 		"@vscode/tree-sitter-wasm": "^0.3.1",

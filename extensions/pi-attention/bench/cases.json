@@ -1,0 +1,4451 @@
+{
+	"cases": [
+		{
+			"id": "needs-you-turn-7245ee",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 20,
+			"facts": {
+				"toolCalls": 43,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "Investigated both in the session logs. Evidence before I cut code:\n\n**Head move** \u2014 e.g. `~/.pi/agent/sessions/--Users-autumn-Documents-Projects-lyra--/2026-11-\u2026"
+			}
+		},
+		{
+			"id": "needs-you-pr-merged-d0e112",
+			"recorded": "needs_you",
+			"expected": "idle",
+			"count": 16,
+			"note": "the agent merged its own PRs; nothing for the user to do",
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All six are merged and their issues auto-closed.\n\n## Final state\n\n| Issue | PR | Result |\n|---|---|---|\n| #1766 real Cloudflare runtime | [#1833](https://github\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1852,
+					"eventTypes": [
+						"pr.merged"
+					],
+					"informational": false,
+					"summary": "pull request merged"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ee8c40",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 8,
+			"note": "substantive fix report, but the agent is waiting on the head's checks",
+			"facts": {
+				"toolCalls": 11,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both fixed in `d822472`. The race was real and my first patch was wrong: I moved the stand-in to print a ready line and the test to read it, but printed it *bef\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-4f95b0",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 5,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "**#38 merged** (`5a569d0`). Today: **46 commits, 8 PRs**.\n\nItem 1 is done, and it surfaced two bugs the review loop found that I could not see: `MintName` minti\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-1ef34a",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 5,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Cleaned up and pushed (`99e7da9`): the two hand-built \"could not be read\" frames now call `unreadable()`, and `docs/playground.md` says outright that the cap counts what the page reports \u2014 a guardrail behind the token, not a limit that binds a direct `/v1/commands` client.\n\nGate green locally. Waiting on `99e7da9`'s checks and review; when they're clean I'll ask you to merge and deploy (this one adds the `BUDGET` binding and a `v3` migration).",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 99,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"claude-review\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.19
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.61
+					},
+					"confidence": 0.42
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-d36d88",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 4,
+			"note": "bot review is clean; the agent is waiting on CI",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Review is clean on the rebased #1850. Waiting for CI.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1850,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Semgrep OSS\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ab4235",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 4,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed and pushed as `75dd4c5`.\n\nThe finding is the same shape as the other four: a comment promising behaviour the code didn't have. `FTSQuery` capped to 16 ter\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Image (uid, no Node, healthz)\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-583786",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 4,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "merged: green on d744494, both review findings fixed and answered",
+				"lastText": "Review is clean on the head and all five checks are green. Merging #40:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 40,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-ecf42d",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 4,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "docs-only, all gates green, claude-review posted with no findings",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1875,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-ded248",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 3,
+			"note": "the user's own comment, echoed back by the poller",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "That's my own comment echoing back. Waiting on `b7631bf`'s checks and the review.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "comment by AutumnsGrove"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-2cbf91",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 3,
+			"facts": {
+				"toolCalls": 96,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "Two things need your call before I shape the code \u2014 both are box/cost decisions, not code ones:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 98,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Image (uid, no Node, healthz)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-bb9b4b",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Only the `CI Pass` aggregate is left. Waiting for it, then merging.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1852,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Deployment Validation\" finished: success; check \"Post validation comment\" finished: success; check \"Test: forage\" finished: success; check \"Check: clearing\" finished: success; check \"Check: foliage\" finished: success; check \"Test: engine\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.12
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "blocked",
+					"probabilities": {
+						"blocked": 0.56
+					},
+					"confidence": 0.34
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-cc3efd",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on ca6a0d6, pi-review posted for this head, both findings fixed and threads resolved",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pixelsort-go",
+					"pullNumber": 34,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on ca6a0d6: success (5 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-8a4aa3",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 2e498b7 (100 checks), review posted no blocking issues, findings fixed",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 2e498b7: success (100 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-comment-created-3fa5d6",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "all five checks green on 1dedd48, five review rounds addressed (booting retry, MintName bug, doc duplicate), no open findings",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ded622",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 12,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed and pushed as `91fc124` \u2014 and I need to own this one: **I told the reviewer that FTS5 drops `No` characters, and I hadn't tested it.** I'd reasoned about `unicode.IsDigit`'s category and presented it as a fact about the tokenizer.\n\nThe fix is `unicode.IsNumber` (Nd, Nl, No) rather than `IsDigit` (Nd only), so `\u00bd`, `\u00b2` and `\u2167` are searchable \u2014 they *are* indexed, which I confirmed directly:\n\n```\nCREATE VIRTUAL TABLE t USING fts5(body);\nINSERT INTO t VALUES('area \u00b2 and \u2167');\n'\"\u00b2\"'  -> 1\n'\"\u2167\"'  -> 1\n'\"\u2014\"'  -> 0\n```\n\nAnd rather than leave that as another assertion, `TestFTSQueryAgreesWithTheT\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Web e2e (feed order)\" finished: success; check \"Image (uid, no Node, healthz)\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.18
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.82
+					},
+					"confidence": 0.73
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-64ddd9",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "11/11 green on 91fc124; five review findings fixed and answered, review clean on the final head after deletion checks on all three guards",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 91fc124: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-49b497",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "merged: green on 5fe502e, all review findings fixed with tests, reviewer posted clean",
+				"lastText": "Review is clean on the head and all checks are green. Merging #41:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 41,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on 5fe502e: success (5 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-230371",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 00495a2, three findings fixed, review confirmed the regression tests fail without the fix",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 60,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 00495a2: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-56dcd6",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The reviewer's SIGTERM observation was right about **my claim**, not the code \u2014 so I corrected the claim rather than adding a shutdown-time rollback.\n\nWhat chan\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-4aa4f8",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "11/11 green on c3bc080; five rounds of findings fixed and answered, final review found no blocking issue and its two notes (measured mutation table, SIGTERM path) are corrected/documented in the body",
+				"lastText": "All green on `c3bc080` and the review has posted for this head with only that table number outstanding \u2014 corrected in the body, which doesn't move the head. Mer\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on c3bc080: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-e353f2",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "All 27 checks green on 1fb837c; bot review clean; lint, typecheck and doc findings fixed.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 1fb837c: success (27 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-subscription-error-39886f",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 2,
+			"note": "the poller's own gh timeout, not a user-visible failure",
+			"facts": {
+				"toolCalls": 0,
+				"errored": true,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 97,
+					"eventTypes": [
+						"subscription.error"
+					],
+					"informational": false,
+					"summary": "poller error (network): gh did not return within 35s; the request was abandoned"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-507738",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 794880a, claude-review posted with no findings, nothing outstanding",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 97,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; checks settled on 794880a: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-5724c4",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "Docs-only; all 16 checks green on 4e8e74f and the review found nothing to fix.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; checks settled on 4e8e74f: success (16 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-fa04f9",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "Docs-only; 15/15 checks green on acf4619 and the review found nothing to fix.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on acf4619: success (15 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-bf9918",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 85f198e, claude-review posted and had no blocking findings, one open item answered with mutation evidence",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 107,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 85f198e: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-5c470e",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on f64663b, claude-review found the stray body file and confirmed the fix, merged as 8d884ae",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 108,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on f64663b: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-37bc07",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 13,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Still the earlier head's runs settling green \u2014 nothing to act on. Waiting for the new head (`67b8230e0`) and the review bot's second pass.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: onboarding\" finished: success; check \"Validate: login\" finished: success; check \"Validate: email-catchup\" finished: success; check \"Test: timeline-sync\" finished: success; check \"Test: patina\" finished: success; check \"Test: curios\" finished: success; check \"Test: og-worker\" finished: success; check \"Test: heartwood\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.06
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "nothing_to_do",
+					"probabilities": {
+						"nothing_to_do": 0.67
+					},
+					"confidence": 0.5
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-bf1547",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Old head's validation green. `197afa673` pushed with the tenant scope on the resume lookup. Waiting on that head's checks and the bot's final pass.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: plant\" finished: success; check \"Validate: timeline-sync\" finished: success; check \"Validate: subscription-digest\" finished: success; check \"Validate: domains\" finished: success; check \"Validate: amber\" finished: success; check \"Validate: billing\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.79
+					},
+					"confidence": 0.68
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-394954",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "All 100 checks green on 197afa6; five review findings fixed; review bot posted clean for this head",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 197afa6: success (100 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-2e3705",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 16bc304, three review rounds addressed (missing-row check, derived_at UTC + parse error)",
+				"lastText": "#103 is fully green with a clean review. Releasing:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 103,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 16bc304: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-12b4fe",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 2,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "100/100 checks green on f69f5de; all 14 review findings fixed; review bot posted clean for this head",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on f69f5de: success (100 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-d73ba9",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 11,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed and pushed (`6d026f4`):\n\n- **Timeout reads `expired` (critical):** the projection sends `ui_resolved` (deny) *then* `ui_expired`, so `ui_expired` now corrects a card already marked `denied`. The test feeds the real pair rather than the event alone.\n- **Proposal note:** the card has a note input now, and `decide` sends it \u2014 the body's claim is true again.\n- **Switching conversations:** `mergePending` and `select` both compare `selected` against the session they were called for before writing.\n- **Frame ids:** a counter (`nextId`) so two answers in the same millisecond can't collide.\n\nOne\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 96,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on d8d38a0: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.33
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.95
+					},
+					"confidence": 0.92
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-beab80",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "No failures; only deployment validation and its summary comment are still finishing. Waiting for them to settle, then I'll merge.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1852,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Test: webhook-cleanup\" finished: success; check \"Test: timeline-sync\" finished: success; check \"Test: warden\" finished: success; check \"Test: lumen\" finished: success; check \"Test: loom\" finished: success; check \"Test: durable-objects\" finished: success; check \"Test: email-catchup\" finished: success; check \"Test: cloudflare\" finished: success; check \"Test: grove-agent\" finished: success; check \"E2E: aspen journey\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.09
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.53
+					},
+					"confidence": 0.3
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-92189f",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "pi-review's follow-up on `ca6a0d6` found nothing to block, and its `review` check is green. Both earlier threads are answered and resolved. Waiting for the rema\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pixelsort-go",
+					"pullNumber": 34,
+					"eventTypes": [
+						"review.submitted",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "review commented by pi-review-autumnsgrove[bot]; check \"review / review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-d3bc80",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Eight jobs still finishing (engine, clearing, deployment validation among them). No failures. Waiting for the settle.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1852,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Test: infra\" finished: success; check \"Test: amber\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.09
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.85
+					},
+					"confidence": 0.77
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-354d62",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 96,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 6d026f4: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-13c008",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `5e1ad51`, and the finding was worse than it read: **my own test helper hid it** by only retrying after READY, so the one call pattern a real caller uses was never exercised.\n\n- A `PROVISIONING` machine now answers `Place` with `(id, false, nil)` instead of a new machine being bought.\n- `ERROR` with a `Provisioning` origin counts as booting too \u2014 a stalled boot is retried, not replaced.\n- Three retries during one boot = exactly one spec, which is the assertion the helper should have made.\n- Both mutations fail with the exact messages quoted on the PR; duplicated doc line removed.\n\nWai\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on d822472: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.39
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.85
+					},
+					"confidence": 0.77
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-ad62eb",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 834bd93 (100 checks), review posted no blocking issues, all findings fixed",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1850,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 834bd93: success (100 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-d16ec7",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 834bd93 (100 checks), review posted no blocking issues, all findings fixed",
+				"lastText": "Waiting for #1851's last checks.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: subscription-digest\" finished: success; check \"Validate: domains\" finished: success; check \"Validate: clearing\" finished: success; check \"Check: timeline-sync\" finished: success; check \"Check: og-worker\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-c43acb",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`1dedd48` is the head now (doc-only fix). Waiting on its checks and review before releasing \u2014 the settled event is for `5e1ad51`, which is superseded.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 5e1ad51: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.2
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.81
+					},
+					"confidence": 0.72
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-41b14d",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "11/11 green on 2441fc2, review found nothing, arithmetic of the cap cost checked",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 93,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 2441fc2: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-c08700",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "11/11 green on 2441fc2, review found nothing, arithmetic of the cap cost checked",
+				"lastText": "List is accurate: **#10 / PR #94** is genuinely in flight (fixes pushed as `26aa8aa`, awaiting CI and review), so it stays *in progress*.\n\n**Waiting on CI:** #9\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Image (uid, no Node, healthz)\" finished: success; check \"Go (fmt, vet, race)\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-cd06ce",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Head is `26aa8aa` with both findings fixed. CI restarts; I'll merge once it's green and the review has posted for this head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head 26aa8aa"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ff9d48",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "Checked, and they're **not** there \u2014 this repo has only `CLAUDE_CODE_OAUTH_TOKEN` and the `PI_REVIEW_*` set. No `CLOUDFLARE_API_TOKEN`, no `CLOUDFLARE_ACCOUNT_I\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 97,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"audit\" finished: success; check \"fast\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-0c63cc",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 31,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Those three are all echoes of my own push and replies, delivered by the copy of the extension this session loaded before the fix \u2014 exactly the noise #92 removes\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"head.updated",
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "new commits, head 34a45ec (this session's own push); inline comment by AutumnsGrove; inline comment by AutumnsGrove"
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-00bd66",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 13,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `8d9bf2b`, pushed once, thread replied to and resolved, PR body refreshed with the current counts.\n\n- Flags are now read from `gh`'s own segment: the c\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"head.updated",
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "new commits, head 8d9bf2b (this session's own push); inline comment by AutumnsGrove"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-23433d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed the stale \"nine\" in `docs/core-loop.md` and pushed (`027cd9e`) \u2014 that settle was for the old head `c91b1d9`, so the checks are restarting on the new one. Waiting for them, then #98 merges and 7a starts.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 98,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on c91b1d9: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.13
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.74
+					},
+					"confidence": 0.61
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-2688e7",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Clean review on `027cd9e`; `fast` and `audit` green. Waiting on `slow`, then #98 merges and I start the budget object.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 98,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"fast\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-bdceed",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 14,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `7ffb5ec`: the splitter follows backslash escapes outside single quotes, so `'\\''` parses as close-escaped-quote-reopen and your probe now splits into two segments and returns `undefined`. Your probe and its write-side counterpart are both test cases. Thread replied to and resolved; PR body refreshed (197 here, 1930 repo-wide).\n\nWaiting on `check` and `review / review` for `7ffb5ec`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": true,
+					"summary": "new commits, head 7ffb5ec (this session's own push)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.19
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.79
+					},
+					"confidence": 0.68
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-af7ba8",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "the agent's own reply echoed back",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "My own reply echoing back from the copy of the extension this session loaded before the fix. Nothing to do \u2014 waiting on `check` and `review / review` for `7ffb5\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "inline comment by AutumnsGrove"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-7ba8c5",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 26,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "**The potato is updated** \u2014 `r281.8ca3277`, health checked. That carries the write cap fix, so the rows that were hitting 800 tokens have room now; `failed` sits at 144 and 5 rows are queued with retries scheduled.\n\n**#94 is still open**, and its review found a third issue \u2014 the sharpest of the three:\n\n`within_days` bound the window with `time.RFC3339` while `saved_at` is stored as `2026-10-27T12:00:00.000000000Z`. Comparing those as text puts `.` (0x2E) against `Z` (0x5A) at position 19, so `\u202612:00:00.500000000Z` sorts *below* `\u202612:00:00Z` \u2014 a row half a second inside the window fell outside\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on dacbb37: success (11 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.34
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.93
+					},
+					"confidence": 0.89
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-ff043b",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Head is `b53eee4` with the timestamp fix. CI restarts; I'll merge once it's green and the review has posted for this head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head b53eee4"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-0356b7",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 13,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `71b6526`: `$'\u2026'` now opens a quote that honours escapes (only when unquoted), so `\\'` there is an apostrophe rather than the end of the string. Your probe splits into two segments and returns `undefined`; a real write in the same quoting still counts. Thread replied to and resolved, body updated (198 here, 1931 repo-wide).\n\nWaiting on `check` and `review / review` for `71b6526`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 7ffb5ec: success (2 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.22
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.54
+					},
+					"confidence": 0.31
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-0d504e",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "My own push and reply again, from the extension this session loaded before the fix. Nothing to act on \u2014 waiting on `check` and `review / review` for `71b6526`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"head.updated",
+						"comment.created"
+					],
+					"informational": false,
+					"summary": "new commits, head 71b6526 (this session's own push); inline comment by AutumnsGrove"
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-ef74ba",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Head is `75dd4c5` with the ordering fix. CI restarts \u2014 this is the fifth round, so I'll merge once the checks are green and the review either reports clean or f\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head 75dd4c5"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-1958bc",
+			"recorded": "needs_you",
+			"expected": "idle",
+			"count": 1,
+			"note": "a done release and the merge that followed it",
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Merged \u2014 `0fc60ab` on `main`, branch deleted, subscription released.\n\n**#92 landed** with five commits, three of them from review rounds:\n\n| commit | what |\n| -\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"checks.settled",
+						"pr.merged"
+					],
+					"informational": false,
+					"summary": "checks settled on 71b6526: success (2 total); pull request merged"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-3fe490",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 9,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All three fixed and pushed (`0b52f1e`):\n\n- **The parked-run undercount (critical):** the page now reports the **difference** from a run's last reported total, because `run_end` carries the whole run's usage \u2014 a parked end then a resumed end are cumulative. A replayed end adds nothing. `spendOf` is a pure function with tests for exactly that pair.\n- **Free-failure latch:** `unpriced` is only reported when the run actually made a model call (`inputTokens`/`outputTokens` > 0) and no cost came with it. A run that stops before its first reply adds nothing.\n- **Unguarded budget calls:** `cap.ts` cat\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 99,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on b70a724: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.29
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.95
+					},
+					"confidence": 0.92
+				}
+			}
+		},
+		{
+			"id": "needs-you-comment-created-f0e3c5",
+			"recorded": "needs_you",
+			"expected": "idle",
+			"count": 1,
+			"note": "the user asked for the close; the agent did it",
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Agreed and done \u2014 #39 is closed unmerged, the branch is deleted, and the decision is recorded in three places: the memory store, the PR thread, and `HANDOFF.md`\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 39,
+					"eventTypes": [
+						"comment.created",
+						"pr.closed"
+					],
+					"informational": false,
+					"summary": "comment by AutumnsGrove; pull request closed without merging"
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-7d2349",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Head is `91fc124`. Sixth round on this PR \u2014 CI restarting, and I'll merge when it settles green with the review posted.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head 91fc124"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-d6bff0",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The socket gap is closed and pushed (`874a5ba`):\n\n- **`socketRefusal`** runs the same policy on a frame that arrives over an upgraded socket \u2014 which never passes through `fetch` \u2014 and the `Session` sends the `limit` `response` frame on the socket, leaving it open so a card the person was on still works.\n- One **shared frame builder** now, so the two doors can't drift.\n- The logic is tested (`socketRefusal` happy/sad/bad); the single line that writes the frame needs workerd, which the playground has no configuration for \u2014 that's the gap disclosed since slice 1.\n\nThose events were for `0b52f1e`;\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 99,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 0b52f1e: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.51
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.86
+					},
+					"confidence": 0.79
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-5c78d8",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both findings handled in `f8351d6`:\n\n- **The `Session` wiring now has tests that fail without it:** `session.cap.test.ts` builds a real `Session` in Node and drives both doors \u2014 the refusal happens before the object is built, so no workerd config is needed. Deleting the check lines turns the HTTP and socket tests red (I verified by mutation).\n- **The tenant key:** `tokensFrom` can only ever produce zero or one entry, so \"the first tenant\" *is* the tenant the door resolves \u2014 now a single `#tenant()` with a comment saying a multi-tenant map is a change to `tokensFrom` and that method together. N\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 99,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 874a5ba: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.42
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.9
+					},
+					"confidence": 0.85
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-5070ba",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "`#99` is green and clean on `99e7da9`. The one thing the review adds (the check-then-spend isn't atomic) I'll write into decision 161 in the docs-record PR rath\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 99,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on 99e7da9: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-4aa424",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "What remains, precisely:\n\n1. **#40 (transport)** \u2014 commit `d744494` is pushed and CI is re-running; `claude-review` has to post for that head. When green and reviewed I'll merge it with `gh pr merge --merge` and delete the branch.\n2. **#2 (session layer)** \u2014 already committed on `feat/session` (`f70ec43` placement `Seat`, `ee09ec9` the session package, docs, tests), but not pushed. It sits on #40's base, so: merge #40 \u2192 rebase `feat/session` onto `main` \u2192 push \u2192 open the PR \u2192 subscribe.\n\nNothing else is unfinished: both trees are green locally (`make check`, `make vuln`, full suite) and the wo\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 40,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": true,
+					"summary": "new commits, head d744494 (this session's own push)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.21
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.92
+					},
+					"confidence": 0.88
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-dc6824",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`claude-review` is clean on `3e09860`, `fast` and `audit` green. Waiting on `slow`, then I merge #100.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 100,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"audit\" finished: success; check \"fast\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-454233",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`claude-review` is still running on `d744494` (the settle covered the required checks only). Waiting for its post before merging.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 40,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on d744494: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.19
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.57
+					},
+					"confidence": 0.35
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-f59056",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"note": "names two Cloudflare secrets only the user can create",
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "**#100 merged** \u2014 `main` at `322ab88`, tree clean.\n\nC is now: slices 1\u20136 and 7a merged and live. Two things remain:\n\n- **7b** \u2014 `deploy.yml` + the smoke job. It needs the two Cloudflare repository secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and the `PLAYGROUND_SMOKE_TENANT` variable. Once they're in, this one is mine to write end to end.\n- **8** \u2014 the wrap-up (full row tables, the Lumen path recorded, README/AGENTS/changelog).\n\nI can start **8** now while the secrets are pending, but it reads better after 7b, since slice 8 documents the deploy workflow that doesn't exist yet. Say\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 100,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 3e09860: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.85
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "blocked",
+					"probabilities": {
+						"blocked": 0.94
+					},
+					"confidence": 0.91
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-8a4546",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All required checks are green; `claude-review` is still reading `4af29eb`. Waiting for its post before merging.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 41,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 4af29eb: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.52
+					},
+					"confidence": 0.28
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-dd5736",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 6,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Those are the finishing checks from the previous head. Waiting on the fresh run for `b2680de`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Check: thorn\" finished: success; check \"Check: domains\" finished: success; check \"Check: aspen\" finished: success; check \"Check: landing\" finished: success; check \"Check: curios\" finished: success; check \"Check: login\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.12
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.44
+					},
+					"confidence": 0.16
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-afdb69",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Waiting on the new head's run.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head b2680de"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-d9557e",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All four CI checks green; `claude-review` is still reading `e475ed6`. Waiting for its post before merging.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 41,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on e475ed6: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.11
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.6
+					},
+					"confidence": 0.4
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-06a4d9",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Waiting on the run for `338c363`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head 338c363"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-fc6b8d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 17,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both findings fixed, plus the third one you flagged as unchecked \u2014 pushed as `fcae6c2`.\n\n**1. The ordering claim was unasserted.** `[ \"$merge_line\" -lt 5 ]` compared nothing, and no case had an already-pinned image with a checkout \u2014 the only scenario the ordering exists for. The fakes now write one interleaved `trace` so `comes_first` can compare docker against git, and the missing case exists. Your experiment now fails two checks.\n\n**2. A failing `git status` counted as clean.** `|| true` turned a refusal into \"no changes\" \u2014 the guard skipped exactly when git couldn't tell. It fails closed no\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on be17961: success (11 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.24
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.97
+					},
+					"confidence": 0.96
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-db1ffc",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Clamp fix is in (`96af255`). Those results are the previous head; the new run is starting.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Test: domains\" finished: success; check \"Test: plant\" finished: success; check \"Validate: aspen\" finished: success; check \"Validate: billing\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.13
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.88
+					},
+					"confidence": 0.82
+				}
+			}
+		},
+		{
+			"id": "needs-you-head-updated-34d4f9",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Waiting on `96af255`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": false,
+					"summary": "new commits, head 96af255"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-1b4a76",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "Both pieces are merged and `main` is clean:\n\n- **#40** \u2014 `internal/machine/ssh`: one spawn path, `Run` for a bidirectional process, `Fetch` unchanged in behavio\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 41,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on 5fe502e: success (5 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-3f6ed4",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "an issue was filed and described; nothing to answer",
+			"facts": {
+				"toolCalls": 11,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Filed: **[#102 \u2014 playground: a design session for the page](https://github.com/AutumnsGrove/lyra/issues/102)**. It records what's there now, what reads badly (n\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 101,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on ec334e4: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-b21d5d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both fixed and pushed (`44c6c54`):\n\n- **The camelCase validation gap (critical):** `toolCalls` is now read *and* checked in either spelling, so `toolCalls: \"bad\"` beside text is `bad_request` instead of silently becoming a text-only turn. Four cases in the test, plus a valid camelCase script that still decodes.\n- **Live-session hazard:** a script is accepted only on a `start` \u2014 a header on a steer or follow-up is `bad_request`, so it can't swap a running scripted session's turns mid-run.\n\nGate green locally (141 worker-side tests). Waiting on `44c6c54`'s checks and review.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 101,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on b22956d: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.37
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.83
+					},
+					"confidence": 0.74
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-07628c",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 9,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both fixed, pushed as `ec41fbc`.\n\n**The untested rollback branch** now has a case: the fake `docker` fails every `up -d`, so the run takes the recreate-failed exit, and it asserts the checkout resets to the pre-sync commit, the digest returns to the old one, and the tolerated warning is logged. Deleting only that call fails two checks. Writing it also caught that I'd asserted the wrong log line \u2014 `could not recreate the old image` belongs to the *health-failure* branch \u2014 the kind of assertion that passes for the wrong reason.\n\n**The stale body is rewritten** with the real numbers (125 checks,\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on fcae6c2: success (11 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.21
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.89
+					},
+					"confidence": 0.83
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-f9fa3d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All CI green on `81247cd`; `claude-review` is still reading. Waiting for its post, then I merge and we're done.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 42,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 81247cd: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.59
+					},
+					"confidence": 0.38
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-7a2ccd",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Those green checks are for `ec41fbc`; I just pushed `133ca3b` (a comment only, explaining why the merge can safely rewrite the running script), so CI restarts.\n\nThat was the review's most interesting note: it tried to *break* my change by reasoning that systemd runs the script from the checkout the merge rewrites, and couldn't reproduce it because git renames a new file into place, so the running bash keeps its inode. Cheap to write down where the sync happens.\n\nWaiting on the new head, then I'll merge #95 and move to #76 (browser UA + walled items staying `ready`).",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Worker (typecheck, vitest)\" finished: success; check \"Update watcher (shell)\" finished: success; check \"Go (fmt, vet, race)\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.17
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.64
+					},
+					"confidence": 0.46
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-620645",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All CI green on `adb4ffa`; `claude-review` is reading the fix now. Waiting for its post, then merging.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 42,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on adb4ffa: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.09
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.65
+					},
+					"confidence": 0.48
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-44c96c",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "a failing check the agent already fixed in the same turn",
+			"facts": {
+				"toolCalls": 36,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The review found three real problems, and one of them was mine in a way I should name plainly.\n\n## What it caught\n\n**1. The stale-version check wasn't atomic wi\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 60,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "checks settled on 4b1deba: failure (11 total, failed: coverage)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-0f1ee4",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "My own comment echoed back, no reply needed. `vuln` green on `5f39205`; waiting on the rest and the reviewer.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 42,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by AutumnsGrove; check \"vuln\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-6d4de6",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All CI green on `5f39205`; `claude-review` is reading. Waiting for its post, then merge and wrap up for the day.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 42,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 5f39205: success (5 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.69
+					},
+					"confidence": 0.53
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-994ba7",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The deploy hole is closed and pushed (`f0d7fa6`):\n\n- The `if:` now requires **`event == 'push'`** and **the run's repository to be this one**, not just a branch named `main` \u2014 so a fork's `pull_request` run can never check out and ship its own commit with the Cloudflare credential.\n- The workflow test pins both clauses; the first version of that test only checked the conclusion and branch, which is exactly why the hole survived it. That gap is in `notes.md` too.\n\nGate green locally (`ci exit=0`), `workflowcheck` clean. That settle was `b9d5378`; the branch is on `f0d7fa6`, checks starting.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 103,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on b9d5378: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.29
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.99
+					},
+					"confidence": 0.98
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-654714",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The review for `00495a2` says **ready to merge**, and this time it did the check I most wanted: it reverted the in-transaction version comparison in its own cop\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 60,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"codeql\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-ed9228",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both suggestions handled in `2596c92`: the smoke driver now compares the wrong-token refusal's **code**, not just its 403, and the deploy-ordering limit is written into `notes.md`.\n\nThat settle was `f0d7fa6`; the branch is on `2596c92`, checks restarting. Gate green locally. When this head is clean I'll ask you to merge \u2014 and the merge itself is what triggers the first automated deploy and smoke run.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 103,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on f0d7fa6: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.43
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.85
+					},
+					"confidence": 0.77
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-d83b68",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": true,
+				"released": false,
+				"lastText": "Everything is green and clean on `2596c92`. Merging this one fires the first automated deploy and smoke run \u2014 so:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 103,
+					"eventTypes": [
+						"comment.created",
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; checks settled on 2596c92: success (4 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-2b077d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "a design report, nothing to answer",
+			"facts": {
+				"toolCalls": 8,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "**Where the card sits:** fifth in the settings grid, between **Security** and **Features**.\n\n```\n/arbor/settings\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 Profil\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Accent Color Tokens\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"claude-review\" finished: success; check \"Semgrep Security Scan\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-0461c1",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Nothing to act on \u2014 boilerplate checks are green and the bot posted a clean review for this head. Still waiting on Lint, Test, and Typecheck.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Engine Barrel Exports\" finished: skipped; check \"Repo Tooling\" finished: skipped; check \"Accent Color Tokens\" finished: success; check \"Semgrep OSS\" finished: success; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"Semgrep Security Scan\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-c2d333",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 6,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Those belong to the run before the typecheck fix. Waiting on the new head's checks.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Check: aspen\" finished: success; check \"Check: lumen\" finished: success; check \"Test: lyra\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.18
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.62
+					},
+					"confidence": 0.43
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-7bbad2",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Clean review on the new head, boilerplate checks green. Still waiting on Lint and the Check/Test matrix.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Repo Tooling\" finished: skipped; check \"Engine Barrel Exports\" finished: skipped; check \"Semgrep OSS\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"Detect Affected\" finished: success; check \"Semgrep Security Scan\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ffc281",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Two important ones still running \u2014 `Test: aspen` and `E2E: aspen journey` (plus the aspen deploy validations and CodeQL). Everything else on this head is green: Lint, all four typechecks, the test matrix, Semgrep, and a clean bot review. Waiting.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1856,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: timeline-sync\" finished: success; check \"Test: lumen\" finished: success; check \"Test: lyra\" finished: success; check \"Test: timeline-sync\" finished: success; check \"Check: lumen\" finished: success; check \"Check: aspen\" finished: success; check \"Check: lyra\" finished: success; check \"Lint\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.86
+					},
+					"confidence": 0.79
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-616fcd",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "a failing check the agent already fixed in the same turn",
+			"facts": {
+				"toolCalls": 28,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All three findings are fixed and pushed as `2dce675`, with the reply on the thread.\n\n## What the review caught, and what it cost me\n\n**The one that matters: my\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": false,
+					"summary": "checks settled on a2009ed: failure (21 total, failed: coverage, e2e, codeql, web, coverage, go, drift, publish)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-b1ebc9",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`guard` and `deps` green on `2dce675` (the comment event is my own reply). Waiting on the rest, `coverage` and `e2e` especially.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by AutumnsGrove; check \"guard\" finished: success; check \"deps\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-3de23b",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 9,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Both findings answered in `212c354`, and the first one was a fair hit.\n\n## The guard test\n\nThe reviewer probed `TestARetriedMessageIsNotATurnFailure` and found it passes without the fix \u2014 correctly, because that one is the *ordinary* path where the socket answers the retry and the hub is never reached. The test that reaches the hub already exists under another name; the fault was mine for writing a PR body that named the easy test as the guard. The docs and the reply now say which is which, and the guard is probed both ways on this head:\n\n```\nchat_test.go:223: the duplicate produced an error e\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 2dce675: success (11 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.17
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.87
+					},
+					"confidence": 0.8
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-9bce20",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `b7631bf` \u2014 the last disagreement between a comment and the code, and the reviewer's own summary was \"ready to merge\".\n\nLast cycle: waiting on `b7631bf\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"go\" finished: success; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-27e6cb",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 2,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on b7631bf, review posted for this head with no blocking findings and the guard probed by reverting it",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on b7631bf: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-3abbd8",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": true,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"Validate: ${{ matrix.name }}\" finished: skipped; check \"Check: ${{ matrix.name }}\" finished: skipped; check \"Deployment Validation\" finished: success; check \"Engine Barrel Exports\" finished: skipped; check \"Post validation comment\" finished: success; check \"Repo Tooling\" finished: skipped; check \"Test: ${{ matrix.name }}\" finished: skipped; check \"Accent Color Tokens\" finished: skipped; check \"E2E: aspen journey\" finished: skipped; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"link-issue\" finished: success; check \"Deploy Manifest Drift\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-ffdd77",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": true,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on b7631bf: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-2217e1",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 12,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "**Spec written, on this PR.** #1869 is now the journal *and* the spec it produced, retitled to match.\n\n**`docs/specs/fireside-spec.md`** \u2014 581 lines, `status: planned`, its own document because Lumen is where AI enters the grove and Fireside is a sibling of Wisp rather than a section of it.\n\n**Carried over word for word:** the philosophy table, the five refusal redirections, the twelve starter prompts, the accessibility table \u2014 and the voice samples, promoted to their own section, because the mid-conversation mockup *is* the tone spec and nothing else in the codebase says it.\n\n**Rewritten wher\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 6fcc66f: success (15 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.35
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.99
+					},
+					"confidence": 0.98
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-51cece",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Only `Validate: landing` left pending. Waiting.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"CI Pass\" finished: success; check \"Lint\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.14
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "blocked",
+					"probabilities": {
+						"blocked": 0.51
+					},
+					"confidence": 0.26
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-591b8e",
+			"recorded": "needs_you",
+			"expected": "needs_you",
+			"count": 1,
+			"note": "tells the user to run /reload to see the widget",
+			"facts": {
+				"toolCalls": 16,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`HANDOFF.md` is written at the repo root (56 lines, untracked \u2014 `?? HANDOFF.md`).\n\n**To see the widget in this session:** run `/reload`. Your current pi process loaded its extensions at startup, so it doesn't have `handoff-flag` yet. After reload you should see:\n\n```\n\u2713 HANDOFF.md \u00b7 <1m\n```\n\njust above the footer. `rm HANDOFF.md` and it clears within ~2s without touching anything else.\n\nWhile I was at it, the review's finding is fixed and pushed (`073a25d`) \u2014 `/handoff` reported \"No HANDOFF.md\" in RPC because it gated on the TUI before the `stat`. Detection is now unconditional; only painting a\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 93,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 4995ff5: success (2 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.68
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.91
+					},
+					"confidence": 0.86
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-2157c8",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "CI `check` green on `073a25d`. Still waiting on `review / review` for this head \u2014 no action until it posts.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 93,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"check\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.08
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "blocked",
+					"probabilities": {
+						"blocked": 0.53
+					},
+					"confidence": 0.3
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-d7e18b",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`claude-review` is still running (pending), and no review has posted yet. `fast`, `slow` and `audit` are green. Waiting.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 107,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 0f42fe2: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.12
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.73
+					},
+					"confidence": 0.6
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-6b2642",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 8,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`audit` green on the new head (`85f198e`). Waiting on `fast`, `slow` and `claude-review` for that head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 107,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"audit\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.07
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.89
+					},
+					"confidence": 0.83
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-a80fb4",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 6,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed in `f64663b` and answered on the thread \u2014 the scratch body is gone from the tree and `.gitignore` now catches `.pr-body-*.md` so it can't reach a tag again. Waiting on `fast`, `slow` and `claude-review` for the new head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "lyra",
+					"pullNumber": 108,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on ca4897b: success (4 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.8
+					},
+					"confidence": 0.7
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-6dc177",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 109,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 2d791fe, claude-review posted no findings",
+				"lastText": "All green on `2d791fe`, reviewer found nothing, threads clean:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 98,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 2d791fe: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-74bb4c",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Old head's validation runs finishing green. Nothing to act on \u2014 waiting on `0a64b017a`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: warden\" finished: success; check \"Validate: timeline-sync\" finished: success; check \"Validate: webhook-cleanup\" finished: success; check \"Validate: zephyr\" finished: success; check \"Validate: durable-objects\" finished: success; check \"Validate: aspen-beta\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.08
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "nothing_to_do",
+					"probabilities": {
+						"nothing_to_do": 0.37
+					},
+					"confidence": 0.06
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-f21155",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The bot's pass on the new head is clean (no blocking issues). Not releasing yet \u2014 the heavier Validate/Test matrix for `197afa673` is still running. Waiting on\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Deploy Manifest Drift\" finished: success; check \"Detect Affected Deploys\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-5d6861",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"note": "a release, though the message also asks for a decision",
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on 2d791fe, claude-review posted no findings",
+				"lastText": "Todo list now reflects the actual remaining work rather than one lump. Ending the turn here \u2014 I'm blocked on CI/review and on one decision from you.\n\n## Remaini\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 101,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Packaging rules\" finished: success; check \"Rsync copy (shell)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-ef1407",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on cf5fa52, both review findings fixed and the re-review found nothing",
+				"lastText": "#100 has settled: every check green on `cf5fa52`, reviewer clean. Releasing it:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 101,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-checks-settled-9b04ab",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 39,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on f7cb5d1, all three review rounds addressed, reviewer verified the clamp fix by mutation",
+				"lastText": "#101 has settled fully green with a clean review. Releasing it:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 101,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on f7cb5d1: success (11 total)"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-4001e5",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed finding pushed as `101a6b5ad`; the earlier head is finishing green (including `Test: aspen`). Waiting on `101a6b5`'s checks and the bot's pass.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: login\" finished: success; check \"Test: email-catchup\" finished: success; check \"Test: prism\" finished: success; check \"Test: clearing\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.72
+					},
+					"confidence": 0.58
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-dd064c",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 32,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on fc402da, the checksum finding fixed and verified by the reviewer's own mutation",
+				"lastText": "#102 has settled green with a clean review. Releasing:",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 103,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Packaging rules\" finished: success; check \"Worker (typecheck, vitest)\" finished: success; check \"Web (svelte-check, vitest)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "ready-check-completed-ff7818",
+			"recorded": "ready",
+			"expected": "ready",
+			"count": 1,
+			"facts": {
+				"toolCalls": 3,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": true,
+				"releaseReason": "green on fc402da, the checksum finding fixed and verified by the reviewer's own mutation",
+				"lastText": "#103's checks still green (Image passed; Fuzz and review outstanding). Nothing to act on \u2014 I'll pick up when the review lands or you answer on the scored set.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 103,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Image (uid, no Node, healthz)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-188c24",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 14,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "All three review findings fixed and pushed as `1992613ee` (103 route tests, 359 unit/component, svelte-check clean before pushing). Waiting on that head's checks and the bot's next pass.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: amber-worker\" finished: success; check \"Check: thorn\" finished: success; check \"Check: grove-agent\" finished: success; check \"Test: grove-router\" finished: success; check \"Test: og-worker\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.1
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.77
+					},
+					"confidence": 0.66
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-373c25",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "#105's boundary gap is fixed (`ef5c338`) and pushed \u2014 new CI run starting on it. Waiting on that and on #103's Fuzz job.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 105,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Packaging rules\" finished: success; check \"claude-review\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.09
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.88
+					},
+					"confidence": 0.82
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-49a38a",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "#105's reviewer is clean on `ef5c338` (all three mutations caught, including the `>=` one it found). Both PRs waiting only on `Fuzz` and #105's remaining Go/Web\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 105,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by claude[bot]; check \"Rsync copy (shell)\" finished: success; check \"Packaging rules\" finished: success; check \"Update watcher (shell)\" finished: success; check \"Web (svelte-check, vitest)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-22e8fb",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 1,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "#105 green except Go and Fuzz; #103 waiting only on Fuzz. Both reviews are already clean, so I'll release them the moment those settle.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 105,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Web e2e (feed order)\" finished: success; check \"Worker (typecheck, vitest)\" finished: success; check \"Image (uid, no Node, healthz)\" finished: success; check \"claude-review\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.12
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.96
+					},
+					"confidence": 0.94
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-19a0bd",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Green on the prior head. Waiting on `0df79e63f`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: amber\" finished: success; check \"Validate: billing\" finished: success; check \"Validate: domains\" finished: success; check \"Check: cloudflare\" finished: success; check \"Check: grove-markdown\" finished: success; check \"Check: amber\" finished: success; check \"Test: foliage\" finished: success; check \"Test: thorn\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.14
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.49
+					},
+					"confidence": 0.24
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-ebf59d",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 5,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Pushed `2f9553373`: re-drafting can no longer un-accept a session, and an unstorable reply still reaches the writer. Waiting on that head's checks and the bot.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: timeline-sync\" finished: success; check \"Validate: amber\" finished: success; check \"Validate: zephyr\" finished: success; check \"Validate: domains\" finished: success; check \"Test: thorn\" finished: success; check \"Test: billing\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.14
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.62
+					},
+					"confidence": 0.43
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-aa982b",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 10,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Green on the prior head. Waiting on `082a56c57`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: login\" finished: success; check \"Validate: forage\" finished: success; check \"Check: cloudflare\" finished: success; check \"Check: amber\" finished: success; check \"Check: clearing\" finished: success; check \"Check: billing\" finished: success; check \"Check: login\" finished: success; check \"Check: grove-agent\" finished: success; check \"Test: domains\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.16
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.55
+					},
+					"confidence": 0.33
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-933673",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "CI's failure was mine: I changed `deletePost` to read the post with `queryOne` instead of `exists` and never re-ran the **unit** project \u2014 only the routes suite. The stale mocks made the 404 case resolve instead of throw.\n\nFixed in `f69f5de16`: the mocks now answer `queryOne`, plus two tests for the new behaviour (the conversation goes with the post; a failed session delete doesn't undo the post delete). All 466 aspen tests pass locally across unit, components and routes.\n\nWaiting on `f69f5de16`'s run.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Repo Tooling\" finished: success; check \"Validate: heartwood\" finished: success; check \"Validate: subscription-digest\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.13
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.77
+					},
+					"confidence": 0.66
+				}
+			}
+		},
+		{
+			"id": "needs-you-checks-settled-20c0e8",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 17,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Fixed both review findings and pushed once.\n\n- **Body edits can no longer overwrite stars.** A body fills the rating only when the card has none; an explicit `rating` in the same patch always wins, so the result no longer depends on map order. A body mentioning \u201cSeason 3/5\u201d cannot replace her rating.\n- **`set_rating` refuses a quote with two definite ratings.** \u201c5/5 stars then 2/5 stars\u201d is now a question, not a 20. `ParseRating` still reads the first in a whole message, so the corpus hostile case stays correct.\n- Added the looped same-patch test, the existing-rating test, and the conflicting-\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 63,
+					"eventTypes": [
+						"checks.settled"
+					],
+					"informational": true,
+					"summary": "checks settled on 63ae531: success (11 total)"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.22
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.8
+					},
+					"confidence": 0.7
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-d7c357",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Detection gates green on `2bd67b58e` (Semgrep, Detect Affected, Deploy Manifest Drift). Waiting on test/typecheck and the review bot for this head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1876,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Semgrep OSS\" finished: success; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.11
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.74
+					},
+					"confidence": 0.61
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-d62409",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"note": "a failing check the agent already fixed in the same turn",
+			"facts": {
+				"toolCalls": 10,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Pushed the test fix as `93d53d4` and commented on the PR.\n\n- The `go` failure was the duplicate-notice test, not the review findings: it stopped reading when `h\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 63,
+					"eventTypes": [
+						"comment.created",
+						"check.completed"
+					],
+					"informational": false,
+					"summary": "comment by github-actions[bot]; check \"go\" finished: failure; check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "needs-you-check-completed-826cc5",
+			"recorded": "needs_you",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 7,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Taken and pushed as `39fb8020`, with a reply on the thread.\n\n**The fix:** `readWorkerJson` in `apps/aspen/src/lib/server/export-worker.ts` is now the one reader for all three proxy routes \u2014 it returns the body or `null`, so callers still have `status`/`ok` to act on. Start, status and cancel treat an unreadable body as *\"the export worker could not answer\"* (`OPERATION_FAILED` with the status in the detail) instead of echoing an empty object as though it were a refusal.\n\nIt matters more than it looks: the worker answers JSON for all of *its own* errors, so an unreadable body is precisely a pla\u2026",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1876,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: link-worker\" finished: success; check \"Validate: timeline-sync\" finished: success; check \"Validate: forage\" finished: success; check \"Validate: heartwood\" finished: success; check \"Validate: engine\" finished: success; check \"Validate: domains\" finished: success; check \"Validate: billing\" finished: success; check \"Validate: clearing\" finished: success; check \"Lint\" finished: success"
+				}
+			},
+			"answers": {
+				"needs_you": {
+					"type": "bool",
+					"probability": 0.11
+				},
+				"outcome": {
+					"type": "choice",
+					"choice": "reported",
+					"probabilities": {
+						"reported": 0.93
+					},
+					"confidence": 0.89
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-bf3dfb",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Waiting on the remaining jobs for both PRs.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1851,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Deploy Manifest Drift\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-head-updated-091fc5",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"historical": "a head move on its own is no longer delivered (pi-pr-subscribe a8ffdc3)",
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Head is `d822472`. Waiting on checks and review.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"head.updated"
+					],
+					"informational": true,
+					"summary": "new commits, head d822472 (this session's own push)"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-c6aaf1",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`vuln` green on `5e1ad51`. Waiting on `static`, `test`, `dist`, and `claude-review`.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "verge",
+					"pullNumber": 38,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"vuln\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-128737",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "CI `check` is green on `34a45ec`. Still waiting on `review / review` for this head \u2014 no action to take.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "pi-extensions",
+					"pullNumber": 92,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"check\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-831535",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Six green. Go, image, fuzz and the review left.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Worker (typecheck, vitest)\" finished: success; check \"Web e2e (feed order)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-8264e7",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 2,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Six green. Go, image, fuzz and `claude-review` left.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 94,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Packaging rules\" finished: success; check \"Web e2e (feed order)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-5f6bdd",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Six green. Go, image, fuzz and `claude-review` still out.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Web e2e (feed order)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-9ef8c4",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Eight green. Only the fuzz job and `claude-review` left.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Image (uid, no Node, healthz)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-d8b183",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Still the tail of the `ec41fbc` run. Waiting on `133ca3b`'s checks.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 95,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Image (uid, no Node, healthz)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-33ff8b",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`claude-review` green for this head (comment already read). Only `go` and `e2e` left to settle.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 60,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"claude-review\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-dc4018",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 4,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`web` green.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Sepia",
+					"pullNumber": 61,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"web\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-e14ff4",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Boilerplate checks green on the new head. Waiting on Lint, CodeQL and the review for the spec commit.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1869,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Repo Tooling\" finished: skipped; check \"E2E: aspen journey\" finished: skipped; check \"Engine Barrel Exports\" finished: skipped; check \"Check: ${{ matrix.name }}\" finished: skipped; check \"Accent Color Tokens\" finished: skipped; check \"Test: ${{ matrix.name }}\" finished: skipped; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-970317",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Green. Waiting on the aspen suites, the deploy validation comment, and the review bot for this head.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Validate: email-catchup\" finished: success; check \"Validate: vista-collector\" finished: success; check \"Validate: heartwood\" finished: success; check \"Validate: domains\" finished: success; check \"Check: webhook-cleanup\" finished: success; check \"Test: webhook-cleanup\" finished: success; check \"Test: durable-objects\" finished: success; check \"Test: lumen\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-5cee04",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "#105 progressing (Worker green). Nothing needed from me until the run settles.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Harbor",
+					"pullNumber": 105,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Worker (typecheck, vitest)\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "waiting-check-completed-b86960",
+			"recorded": "waiting",
+			"expected": "waiting",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Green. Waiting on `Test: aspen` and `typecheck` \u2014 the two that would catch anything my local runs missed.",
+				"wake": {
+					"owner": "AutumnsGrove",
+					"repo": "Lattice",
+					"pullNumber": 1873,
+					"eventTypes": [
+						"check.completed"
+					],
+					"informational": true,
+					"summary": "check \"Check: amber\" finished: success; check \"Check: thorn\" finished: success; check \"Check: lumen\" finished: success; check \"Check: grove-router\" finished: success; check \"Check: grove-crypto\" finished: success; check \"Check: lumen-registry\" finished: success; check \"Check: landing\" finished: success; check \"Check: lyra\" finished: success; check \"Check: loom\" finished: success"
+				}
+			}
+		},
+		{
+			"id": "idle-turn-5bfffc",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 37,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The potato is updated and verified. Here's where it landed:\n\n**Deployed:** `r279.24cd89e`, healthy, and \u2014 the discovery of the night \u2014 `~/Harbor` on the box was\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-497b14",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 0,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "#1851 is the pull request for **#1707** \u2014 the last issue in your list (\"the fallback chain hands a summary to an 8B model\"). I opened it as `fix/issue-1707-fall\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-004ddf",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 18,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "The secret flow is done, and **7b-i is up as [PR #101](https://github.com/AutumnsGrove/lyra/pull/101)** (`ec334e4`).\n\n**Secrets, placed without the value surfac\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-a81287",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 27,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "## Today in the grove \u2014 Thu 26 Nov 2026\n\n**19 issues closed, 19 PRs merged**, one-to-one. Clean tree, `main` == `origin/main`, all of today's branches deleted o\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-cdbf7f",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 15,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "`HANDOFF.md` is written at the repo root \u2014 100 lines, untracked (`git/info/exclude` already lists it, so `git add -A` won't sweep it up), and no key or secret i\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-58836a",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 13,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Stop 6 is marked **not locked** in the journal, with your words on it \u2014 *\"I can't see it, and I need to see it.\"* The structure stays agreed; the surface waits\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-ddeb1c",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 12,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "**Beta is updated and deployed.**\n\n`beta` \u2190 merge of `main` at `31fbf86`, pushed as `0b2175e69`, **125 commits ahead** of where it was. The merge was **clean \u2014\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-e3f4d8",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 16,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Committed, nothing pushed. Two local branches, one commit each, tree clean:\n\n| branch | commit |\n|---|---|\n| `chore/aspen-vite-kit-dedupe` | `58893e08` \u2014 the Ki\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-2a7663",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 4,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Killed \u2014 it was the dev stack (15h26m of `dev-stack.sh fast`). Ports are free: nothing listening on 5173\u20135176 or 8787/8788/8790. The `2` from `ps` is grep count\u2026"
+			}
+		},
+		{
+			"id": "idle-turn-aa1d7e",
+			"recorded": "idle",
+			"expected": "idle",
+			"count": 1,
+			"facts": {
+				"toolCalls": 115,
+				"errored": false,
+				"aborted": false,
+				"prompted": false,
+				"released": false,
+				"lastText": "Four commits on top of the green head: `4a6dcf980`, `b70abc7fb`, `bfbd55d40`, `b5457a9af`, `4ad16ff1a`. Re-subscribed; CI is running on `4ad16ff`.\n\n**What your\u2026"
+			}
+		}
+	]
+}
