@@ -90,10 +90,11 @@ half:
 The model side is not a threshold problem either. In 58 of those 59 the
 `needs_you` bool sat below 0.5 while the outcome answer said otherwise — 51 chose
 `reported` (49 of them at 0.5 or above), 4 chose `blocked`, and 3 chose
-`nothing_to_do` below the 0.85 bar — and the cascade treats two answers that
-disagree as fail-loud. The 59th is a plain `needs_you` of 0.51. Moving a
-threshold cannot separate any of them, which is why lowering `nothingToDoAt` to
-0.5 moves two rows in total:
+`nothing_to_do` at 0.67, 0.67 and 0.37 — and the cascade treats two answers that
+disagree as fail-loud. The 59th is a plain `needs_you` of 0.51. A lower
+`nothingToDoAt` reaches only those two 0.67 rows; the other 56 are the model
+contradicting itself, and no number fixes that. It is the whole of the movement
+below:
 
 ```
 needsYouAt 0.5 · nothingToDoAt 0.85 → banners 208, noise 118
