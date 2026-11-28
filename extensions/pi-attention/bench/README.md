@@ -87,10 +87,13 @@ half:
 | a settled batch, a review, or a close | 4 | the checks passed, the review was a comment, the close was asked for |
 | an informational wake where the agent did work | 59 | see below |
 
-The model side is not a threshold problem. In 58 of those 59 the model answered
-`outcome: reported` at high confidence while `needs_you` sat below 0.5, and the
-cascade treats two answers that disagree as fail-loud. Lowering
-`nothingToDoAt` to 0.5 moves two rows in total:
+The model side is not a threshold problem either. In 58 of those 59 the
+`needs_you` bool sat below 0.5 while the outcome answer said otherwise — 51 chose
+`reported` (49 of them at 0.5 or above), 4 chose `blocked`, and 3 chose
+`nothing_to_do` below the 0.85 bar — and the cascade treats two answers that
+disagree as fail-loud. The 59th is a plain `needs_you` of 0.51. Moving a
+threshold cannot separate any of them, which is why lowering `nothingToDoAt` to
+0.5 moves two rows in total:
 
 ```
 needsYouAt 0.5 · nothingToDoAt 0.85 → banners 208, noise 118
