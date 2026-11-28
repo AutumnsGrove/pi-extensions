@@ -161,16 +161,80 @@ describe("the report", () => {
 		const report = runBench(file.cases, DEFAULT_CONFIG);
 		expect(report.banner.rows).toBeGreaterThan(0);
 		expect(report.quiet.rows).toBeGreaterThan(0);
-		expect(report.banner.rows + report.quiet.rows).toBe(
+		const historical = report.historical.reduce((total, result) => total + result.count, 0);
+		expect(report.banner.rows + report.quiet.rows + historical).toBe(
 			file.cases.reduce((total, bench) => total + bench.count, 0),
 		);
 		expect(formatReport(report)).toContain("banner cases");
 	});
 
+	it("keeps each rate inside its own bucket, so no candidate can print over 100%", () => {
+		// A quiet-recorded case that a candidate banner is a new error, not a hole
+		// in the banner denominator: the two buckets never share a rate.
+		const cases: BenchCase[] = [
+			benchCase({
+				recorded: "needs_you",
+				expected: "needs_you",
+				facts: {
+					toolCalls: 0,
+					errored: true,
+					aborted: false,
+					prompted: false,
+					released: false,
+				},
+			}),
+			benchCase({
+				recorded: "waiting",
+				expected: "waiting",
+				count: 5,
+				facts: {
+					toolCalls: 0,
+					errored: true,
+					aborted: false,
+					prompted: false,
+					released: false,
+				},
+			}),
+		];
+		const report = runBench(cases, DEFAULT_CONFIG);
+		expect(report.banner).toEqual({ rows: 1, agreed: 1 });
+		expect(report.quiet).toEqual({ rows: 5, agreed: 0 });
+		expect(report.noise).toEqual([]);
+		expect(report.woken.map((result) => result.id)).toEqual(["synthetic"]);
+		const text = formatReport(report);
+		expect(text).toContain("0 bannered with nothing to do (0%)");
+		expect(text).toContain("5 of them bannered (100%)");
+	});
+
+	it("replays a historical case without scoring it", () => {
+		const cases: BenchCase[] = [
+			benchCase({
+				historical: "a head move is no longer delivered",
+				recorded: "needs_you",
+				expected: "waiting",
+				count: 3,
+				facts: {
+					toolCalls: 0,
+					errored: false,
+					aborted: false,
+					prompted: false,
+					released: false,
+					wake: { ...wake(false), eventTypes: ["head.updated"], summary: "new commits" },
+				},
+			}),
+		];
+		const report = runBench(cases, DEFAULT_CONFIG);
+		expect(report.results[0]?.actual).toBe("needs_you");
+		expect(report.banner).toEqual({ rows: 0, agreed: 0 });
+		expect(report.noise).toEqual([]);
+		expect(report.historical).toHaveLength(1);
+		expect(formatReport(report)).toContain("3 replayed but not scored");
+	});
+
 	it("prints every disagreement with the reason it disagreed", () => {
 		const report = runBench(file.cases, DEFAULT_CONFIG);
 		const lines = describeDisagreements(report);
-		const disagreements = report.noise.length + report.missed.length;
+		const disagreements = report.noise.length + report.woken.length + report.missed.length;
 		expect(lines).toHaveLength(disagreements * 2);
 		for (const line of lines.filter((_, index) => index % 2 === 1)) {
 			expect(line.startsWith("    ")).toBe(true);

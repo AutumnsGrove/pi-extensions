@@ -39,6 +39,12 @@ export interface BenchCase {
 	count: number;
 	/** Why this label, when the judgement is not obvious. */
 	note?: string;
+	/**
+	 * The current tree cannot produce this shape any more. The case is kept and
+	 * replayed, because the data is real, but it is not scored: a candidate rule
+	 * cannot be judged on a delivery that no longer happens.
+	 */
+	historical?: string;
 	facts: {
 		toolCalls: number;
 		errored: boolean;
@@ -67,10 +73,21 @@ export interface CaseResult {
 	source: "rule" | "signal" | "model" | "none";
 	count: number;
 	note?: string;
+	/** Set when the current tree can no longer produce this shape. */
+	historical?: string;
 }
 
+/**
+ * One side of the fixture.
+ *
+ * The rows are fixed by what was `recorded`, so a candidate rule change cannot
+ * move a row into the other bucket and change the denominator it is scored
+ * against.
+ */
 export interface Bucket {
+	/** Rows recorded in this bucket, historical ones excluded. */
 	rows: number;
+	/** Of those, the ones this cascade agrees with. */
 	agreed: number;
 }
 
@@ -80,10 +97,14 @@ export interface BenchReport {
 	banner: Bucket;
 	/** The spot-check of turns it stayed silent on. */
 	quiet: Bucket;
-	/** Bannered when the label says quiet. */
+	/** Rows this cascade banners when the label says nobody is needed. */
 	noise: CaseResult[];
+	/** Rows this cascade banners although they were recorded quiet, and should stay quiet. */
+	woken: CaseResult[];
 	/** Quiet when the label says the turn needed the user. */
 	missed: CaseResult[];
+	/** Not scored, because the current tree cannot produce the shape. */
+	historical: CaseResult[];
 	/** The cascade reached the model and the fixture has no recorded answer. */
 	unreplayable: CaseResult[];
 }
@@ -111,6 +132,7 @@ export function replayCase(bench: BenchCase, config: AttentionConfig): CaseResul
 		expected: bench.expected,
 		count: bench.count,
 		...(bench.note ? { note: bench.note } : {}),
+		...(bench.historical ? { historical: bench.historical } : {}),
 	};
 	const facts = toFacts(bench.facts);
 
@@ -153,21 +175,30 @@ const rows = (list: CaseResult[]): number => list.reduce((total, result) => tota
 
 export function runBench(cases: BenchCase[], config: AttentionConfig): BenchReport {
 	const results = cases.map((bench) => replayCase(bench, config));
-	const settled = results.filter(
-		(result): result is CaseResult & { actual: AttentionState } => result.actual !== undefined,
-	);
-	const bucket = (list: CaseResult[]): Bucket => ({
-		rows: rows(list),
-		agreed: rows(list.filter((result) => result.actual === result.expected)),
-	});
-	const banner = bucket(results.filter((result) => !QUIET.has(result.recorded)));
-	const quiet = bucket(results.filter((result) => QUIET.has(result.recorded)));
+	const replayable = results.filter((result) => result.actual !== undefined);
+	const scored = replayable.filter((result) => result.historical === undefined);
+	const bannersNow = (result: CaseResult): boolean =>
+		result.actual !== undefined && !QUIET.has(result.actual);
+	const wantedQuiet = (result: CaseResult): boolean => QUIET.has(result.expected);
+	const inBucket = (banner: boolean): CaseResult[] =>
+		scored.filter((result) => !QUIET.has(result.recorded) === banner);
+	const bucket = (banner: boolean): Bucket => {
+		const list = inBucket(banner);
+		return {
+			rows: rows(list),
+			agreed: rows(list.filter((result) => result.actual === result.expected)),
+		};
+	};
 	return {
 		results,
-		banner,
-		quiet,
-		noise: settled.filter((result) => QUIET.has(result.expected) && !QUIET.has(result.actual)),
-		missed: settled.filter((result) => !QUIET.has(result.expected) && QUIET.has(result.actual)),
+		banner: bucket(true),
+		quiet: bucket(false),
+		// Both are a banner nobody needed; they are reported apart because the
+		// denominator each one belongs to is different.
+		noise: inBucket(true).filter((result) => wantedQuiet(result) && bannersNow(result)),
+		woken: inBucket(false).filter((result) => wantedQuiet(result) && bannersNow(result)),
+		missed: scored.filter((result) => !wantedQuiet(result) && !bannersNow(result)),
+		historical: replayable.filter((result) => result.historical !== undefined),
 		unreplayable: results.filter((result) => result.actual === undefined),
 	};
 }
@@ -180,6 +211,8 @@ export interface ThresholdSweep {
 	agreed: number;
 	noise: number;
 }
+
+const isHistorical = (result: CaseResult): boolean => result.historical !== undefined;
 
 export const DEFAULT_CANDIDATES = [
 	{ needsYouAt: 0.5, nothingToDoAt: 0.85 },
@@ -204,10 +237,13 @@ export function sweepThresholds(
 		const report = runBench(cases, { ...base, ...candidate });
 		return {
 			...candidate,
-			banners: report.results.filter((result) => result.actual !== undefined && !QUIET.has(result.actual))
+			// Over actuals on purpose: what a candidate banners is the question here,
+			// not what it disagrees with.
+			banners: report.results
+				.filter((result) => result.actual !== undefined && !isHistorical(result) && !QUIET.has(result.actual))
 				.reduce((total, result) => total + result.count, 0),
 			agreed: report.banner.agreed + report.quiet.agreed,
-			noise: rows(report.noise),
+			noise: rows(report.noise) + rows(report.woken),
 		};
 	});
 }
@@ -215,7 +251,7 @@ export function sweepThresholds(
 /** One line per case where the cascade disagrees with the label, with its inputs. */
 export function describeDisagreements(report: BenchReport): string[] {
 	const lines: string[] = [];
-	for (const result of [...report.noise, ...report.missed]) {
+	for (const result of [...report.noise, ...report.woken, ...report.missed]) {
 		const verdict = `expected ${result.expected}, got ${result.actual}`;
 		const note = result.note ? ` — ${result.note}` : "";
 		lines.push(`${result.id} ×${result.count}: ${verdict} (${result.source})${note}`);
@@ -225,14 +261,22 @@ export function describeDisagreements(report: BenchReport): string[] {
 }
 
 export function formatReport(report: BenchReport): string {
+	// Each rate is divided by the bucket it was counted in, so a candidate cannot
+	// push it past 100% by moving a row between buckets.
 	const percent = (part: number, whole: number): string =>
 		whole === 0 ? "n/a" : `${((part / whole) * 100).toFixed(0)}%`;
 	const noise = rows(report.noise);
+	const woken = rows(report.woken);
 	const missed = rows(report.missed);
 	const lines = [
 		`banner cases  ${report.banner.agreed}/${report.banner.rows} agree · ${noise} bannered with nothing to do (${percent(noise, report.banner.rows)})`,
-		`quiet cases   ${report.quiet.agreed}/${report.quiet.rows} agree · ${missed} stayed quiet when it needed you`,
+		`quiet cases   ${report.quiet.agreed}/${report.quiet.rows} agree · ${woken} of them bannered (${percent(woken, report.quiet.rows)}) · ${missed} stayed quiet when it needed you`,
 	];
+	if (report.historical.length > 0) {
+		lines.push(
+			`historical     ${rows(report.historical)} replayed but not scored: ${report.historical[0]?.historical ?? "the shape cannot happen now"}`,
+		);
+	}
 	if (report.unreplayable.length > 0) {
 		lines.push(`not replayable  ${rows(report.unreplayable)} (the model answered, and no answer was recorded)`);
 	}
@@ -261,6 +305,9 @@ export function parseBench(value: unknown): BenchFile {
 		}
 		if (!bench.facts || typeof bench.facts.toolCalls !== "number") {
 			throw new Error(`cases.json: ${bench.id} has no facts`);
+		}
+		if (bench.historical !== undefined && typeof bench.historical !== "string") {
+			throw new Error(`cases.json: ${bench.id} has a historical note that is not a string`);
 		}
 	}
 	return file;

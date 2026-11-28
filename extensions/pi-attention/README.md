@@ -108,8 +108,8 @@ prints the tail.
 
 The log is the input to the calibration pass: the [bench](bench/README.md) replays
 labelled cases from it, and `pnpm attention:bench` scores the current cascade
-against them. The measurement it reports today is blunt — 90 of 217 banner cases
-agree with their label, and 127 bannered with nothing for the user to do — which
+against them. The measurement it reports today is blunt — 90 of 208 banner cases
+agree with their label, and 118 bannered with nothing for the user to do — which
 is why the defaults have not been moved: the noise is in the rules, and settling
 it is [#94](https://github.com/AutumnsGrove/pi-extensions/issues/94)'s job.
 
