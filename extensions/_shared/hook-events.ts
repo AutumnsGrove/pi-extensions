@@ -29,10 +29,12 @@ export type PrWakePayload = {
 	pullNumber: number;
 	eventTypes: string[];
 	/**
-	 * True only when the batch holds nothing that demands action: passing checks
-	 * and all-green settles, with no failures, comments or reviews, no
-	 * subscription error, and no head update except one already sitting on the
-	 * session's own branch tip. When in doubt, false.
+	 * True only when the batch holds nothing that demands action: passing checks,
+	 * all-green settles, a bot's comment or review, and a head move, with no
+	 * failure, human comment, requested-changes review, subscription error, or
+	 * expiry. A merge or close makes the batch informational even with a comment
+	 * or review in it — the pull request is over — but a failure or a
+	 * requested-changes review still makes it false. When in doubt, false.
 	 */
 	informational: boolean;
 	/** One short, human-readable line describing the batch, for classifiers. */

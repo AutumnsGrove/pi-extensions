@@ -205,7 +205,7 @@ unsupported event name, a malformed payload, or an emission before
 
 | Event | Fields | Fires when |
 | --- | --- | --- |
-| `PrWake` | `owner`, `repo`, `pullNumber`, `eventTypes`, `informational`, `summary` | A PR batch is delivered to the agent. `informational` is true only when the batch is passing checks and all-green settles, with no comment, review, failure, head move, error, or close. |
+| `PrWake` | `owner`, `repo`, `pullNumber`, `eventTypes`, `informational`, `summary` | A PR batch is delivered to the agent. `informational` is true when nothing in it asks a person to act: passing checks, an all-green settle, a bot's comment or review, a head move, and a merge or close. A failure, a human comment, a requested-changes review, a subscription error, or an expiry makes it false. A merge or close supersedes a comment or review in the same batch, but a failure or a requested-changes review supersedes the merge. |
 | `PrReadyToMerge` | `owner`, `repo`, `pullNumber`, `reason?` | The agent released a subscription deliberately as done. A merge, a close, an expiry, `/subscribe off`, and a plain unsubscribe do not emit it. |
 | `AttentionChanged` | `state`, `reason`, `source`, `confidence?` | `pi-attention` changed its view of whether the session needs you. `state` is one of `working`, `needs_you`, `waiting`, `ready`, `idle`. |
 

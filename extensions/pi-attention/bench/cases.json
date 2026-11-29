@@ -35,6 +35,7 @@
 						"pr.merged"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "pull request merged"
 				}
 			}
@@ -61,6 +62,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"claude-review\" finished: success"
 				}
 			}
@@ -85,6 +87,7 @@
 						"comment.created"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]"
 				}
 			}
@@ -149,6 +152,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Semgrep OSS\" finished: success"
 				}
 			}
@@ -174,6 +178,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Image (uid, no Node, healthz)\" finished: success; check \"claude-review\" finished: success"
 				}
 			}
@@ -200,6 +205,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"claude-review\" finished: success"
 				}
 			}
@@ -225,6 +231,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"claude-review\" finished: success"
 				}
 			}
@@ -252,7 +259,8 @@
 					"informational": false,
 					"summary": "comment by AutumnsGrove"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)"
 		},
 		{
 			"id": "needs-you-check-completed-2cbf91",
@@ -384,6 +392,7 @@
 						"comment.created"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]"
 				}
 			}
@@ -472,6 +481,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on 5fe502e: success (5 total)"
 				}
 			}
@@ -521,6 +531,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"claude-review\" finished: success"
 				}
 			}
@@ -619,6 +630,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; checks settled on 794880a: success (11 total)"
 				}
 			}
@@ -644,6 +656,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; checks settled on 4e8e74f: success (16 total)"
 				}
 			}
@@ -717,6 +730,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on f64663b: success (4 total)"
 				}
 			}
@@ -967,6 +981,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "review commented by pi-review-autumnsgrove[bot]; check \"review / review\" finished: success"
 				}
 			}
@@ -1227,6 +1242,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head 26aa8aa"
 				}
 			}
@@ -1278,7 +1294,9 @@
 					"informational": false,
 					"summary": "new commits, head 34a45ec (this session's own push); inline comment by AutumnsGrove; inline comment by AutumnsGrove"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)",
+			"note": "the session's own push and replies, echoed back"
 		},
 		{
 			"id": "needs-you-comment-created-00bd66",
@@ -1303,7 +1321,9 @@
 					"informational": false,
 					"summary": "new commits, head 8d9bf2b (this session's own push); inline comment by AutumnsGrove"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)",
+			"note": "the session's own push and reply, echoed back"
 		},
 		{
 			"id": "needs-you-checks-settled-23433d",
@@ -1364,6 +1384,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"fast\" finished: success; check \"claude-review\" finished: success"
 				}
 			}
@@ -1412,7 +1433,7 @@
 			"recorded": "needs_you",
 			"expected": "waiting",
 			"count": 1,
-			"note": "the agent's own reply echoed back",
+			"note": "the session's own reply, echoed back",
 			"facts": {
 				"toolCalls": 0,
 				"errored": false,
@@ -1430,7 +1451,8 @@
 					"informational": false,
 					"summary": "inline comment by AutumnsGrove"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)"
 		},
 		{
 			"id": "needs-you-checks-settled-7ba8c5",
@@ -1491,6 +1513,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head b53eee4"
 				}
 			}
@@ -1556,7 +1579,9 @@
 					"informational": false,
 					"summary": "new commits, head 71b6526 (this session's own push); inline comment by AutumnsGrove"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)",
+			"note": "the session's own push and reply, echoed back"
 		},
 		{
 			"id": "needs-you-head-updated-ef74ba",
@@ -1579,6 +1604,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head 75dd4c5"
 				}
 			}
@@ -1605,6 +1631,7 @@
 						"pr.merged"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "checks settled on 71b6526: success (2 total); pull request merged"
 				}
 			}
@@ -1669,6 +1696,7 @@
 						"pr.closed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by AutumnsGrove; pull request closed without merging"
 				}
 			}
@@ -1694,6 +1722,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head 91fc124"
 				}
 			}
@@ -1795,6 +1824,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on 99e7da9: success (4 total)"
 				}
 			}
@@ -1859,6 +1889,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"audit\" finished: success; check \"fast\" finished: success; check \"claude-review\" finished: success"
 				}
 			}
@@ -2037,6 +2068,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head b2680de"
 				}
 			}
@@ -2100,6 +2132,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head 338c363"
 				}
 			}
@@ -2201,6 +2234,7 @@
 						"head.updated"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "new commits, head 96af255"
 				}
 			}
@@ -2226,6 +2260,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on 5fe502e: success (5 total)"
 				}
 			}
@@ -2252,6 +2287,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on ec334e4: success (4 total)"
 				}
 			}
@@ -2494,7 +2530,9 @@
 					"informational": false,
 					"summary": "comment by AutumnsGrove; check \"vuln\" finished: success"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)",
+			"note": "the user's own comment, echoed back"
 		},
 		{
 			"id": "needs-you-checks-settled-6d4de6",
@@ -2593,6 +2631,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"codeql\" finished: success"
 				}
 			}
@@ -2656,6 +2695,7 @@
 						"checks.settled"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; checks settled on 2596c92: success (4 total)"
 				}
 			}
@@ -2682,6 +2722,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Accent Color Tokens\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"claude-review\" finished: success; check \"Semgrep Security Scan\" finished: success"
 				}
 			}
@@ -2707,6 +2748,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Engine Barrel Exports\" finished: skipped; check \"Repo Tooling\" finished: skipped; check \"Accent Color Tokens\" finished: success; check \"Semgrep OSS\" finished: success; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"Semgrep Security Scan\" finished: success; check \"claude-review\" finished: success"
 				}
 			}
@@ -2770,6 +2812,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Repo Tooling\" finished: skipped; check \"Engine Barrel Exports\" finished: skipped; check \"Semgrep OSS\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"Deploy Manifest Drift\" finished: success; check \"Detect Affected\" finished: success; check \"Semgrep Security Scan\" finished: success"
 				}
 			}
@@ -2860,7 +2903,9 @@
 					"informational": false,
 					"summary": "comment by AutumnsGrove; check \"guard\" finished: success; check \"deps\" finished: success"
 				}
-			}
+			},
+			"historical": "the session's own post is matched to the cursor, so its echo is no longer delivered (pi-pr-subscribe f1ac5c7)",
+			"note": "the user's own reply, echoed back"
 		},
 		{
 			"id": "needs-you-checks-settled-3de23b",
@@ -2921,6 +2966,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"go\" finished: success; check \"claude-review\" finished: success"
 				}
 			}
@@ -2969,6 +3015,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by github-actions[bot]; check \"Validate: ${{ matrix.name }}\" finished: skipped; check \"Check: ${{ matrix.name }}\" finished: skipped; check \"Deployment Validation\" finished: success; check \"Engine Barrel Exports\" finished: skipped; check \"Post validation comment\" finished: success; check \"Repo Tooling\" finished: skipped; check \"Test: ${{ matrix.name }}\" finished: skipped; check \"Accent Color Tokens\" finished: skipped; check \"E2E: aspen journey\" finished: skipped; check \"Detect Affected\" finished: success; check \"Detect Affected Deploys\" finished: success; check \"link-issue\" finished: success; check \"Deploy Manifest Drift\" finished: success"
 				}
 			}
@@ -3347,6 +3394,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Deploy Manifest Drift\" finished: success; check \"Detect Affected Deploys\" finished: success"
 				}
 			}
@@ -3612,6 +3660,7 @@
 						"check.completed"
 					],
 					"informational": false,
+					"informationalNow": true,
 					"summary": "comment by claude[bot]; check \"Rsync copy (shell)\" finished: success; check \"Packaging rules\" finished: success; check \"Update watcher (shell)\" finished: success; check \"Web (svelte-check, vitest)\" finished: success"
 				}
 			}

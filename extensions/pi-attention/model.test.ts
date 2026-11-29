@@ -20,6 +20,14 @@ const choice = (picked: "nothing_to_do" | "reported" | "blocked", probability: n
 	confidence: probability,
 });
 
+/** A choice with the picked option's own probability, as the model reports it. */
+const choiceAt = (picked: "nothing_to_do" | "reported" | "blocked", probability: number) => ({
+	type: "choice" as const,
+	choice: picked,
+	probabilities: { [picked]: probability },
+	confidence: probability,
+});
+
 describe("attentionQuestions", () => {
 	it("asks one bool and one three-way choice", () => {
 		const questions = attentionQuestions();
@@ -115,9 +123,47 @@ describe("interpretAttention", () => {
 		expect(unsure?.update.reason).toContain("not confident");
 	});
 
-	it("needs you when the outcome is reported but the bool disagrees", () => {
+	it("waits when a confident report comes with a confident no", () => {
+		// The recorded shape: `reported` at 0.61, `needs_you` at 0.19. The agent
+		// said what it did; nobody was asked for anything.
 		const result = interpretAttention(
-			{ needs_you: answer(0.2), outcome: choice("reported", 0.6) },
+			{ needs_you: answer(0.19), outcome: choiceAt("reported", 0.61) },
+			config,
+			model,
+			10,
+		);
+		expect(result?.update.state).toBe("waiting");
+		expect(result?.update.source).toBe("model");
+		expect(result?.update.confidence).toBeCloseTo(0.61);
+		expect(result?.update.reason).toContain("reported");
+	});
+
+	it("stays loud when the report is as unsure as the bool", () => {
+		const result = interpretAttention(
+			{ needs_you: answer(0.19), outcome: choiceAt("reported", 0.4) },
+			config,
+			model,
+			10,
+		);
+		expect(result?.update.state).toBe("needs_you");
+		expect(result?.update.reason).toContain("not confident");
+	});
+
+	it("stays loud when the model says the agent is blocked", () => {
+		// A `blocked` answer is the agent asking. Only a confident bool may overrule
+		// it, and the bool here is not confident.
+		const result = interpretAttention(
+			{ needs_you: answer(0.12), outcome: choiceAt("blocked", 0.56) },
+			config,
+			model,
+			10,
+		);
+		expect(result?.update.state).toBe("needs_you");
+	});
+
+	it("holds nothing-to-do to the higher bar", () => {
+		const result = interpretAttention(
+			{ needs_you: answer(0.06), outcome: choiceAt("nothing_to_do", 0.67) },
 			config,
 			model,
 			10,

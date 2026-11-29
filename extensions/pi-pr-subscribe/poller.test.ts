@@ -517,7 +517,8 @@ describe("wake signals", () => {
 		];
 		await tick(h.sub, h.deps);
 		vi.advanceTimersByTime(COALESCE_MS);
-		expect(h.wakes[0]).toMatchObject({ informational: false, eventTypes: ["comment.created"] });
+		// Delivered, so the agent still acts on it; a bot is not a person asking.
+		expect(h.wakes[0]).toMatchObject({ informational: true, eventTypes: ["comment.created"] });
 	});
 
 	it("does not ask for the login unless the session posted", async () => {

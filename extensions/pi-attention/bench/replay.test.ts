@@ -35,9 +35,16 @@ const wake = (informational: boolean) => ({
 });
 
 describe("the fixture", () => {
-	it("parses, and every case replays", () => {
+	it("replays every case, or says why it cannot", () => {
 		const report = runBench(file.cases, DEFAULT_CONFIG);
-		expect(report.unreplayable.map((result) => `${result.id}: ${result.reason}`)).toEqual([]);
+		// A case that cannot replay must be one whose wake the current classifier
+		// now counts as silent: the cascade asks the model, and the log has no
+		// answer for a shape it never asked about. Anything else is a fixture gap.
+		const unexplained = report.unreplayable.filter(
+			(result) =>
+				file.cases.find((bench) => bench.id === result.id)?.facts.wake?.informationalNow === undefined,
+		);
+		expect(unexplained.map((result) => result.id)).toEqual([]);
 	});
 
 	it("carries both buckets, so neither side can be quietly dropped", () => {
@@ -162,7 +169,8 @@ describe("the report", () => {
 		expect(report.banner.rows).toBeGreaterThan(0);
 		expect(report.quiet.rows).toBeGreaterThan(0);
 		const historical = report.historical.reduce((total, result) => total + result.count, 0);
-		expect(report.banner.rows + report.quiet.rows + historical).toBe(
+		const notReplayable = report.unreplayable.reduce((total, result) => total + result.count, 0);
+		expect(report.banner.rows + report.quiet.rows + historical + notReplayable).toBe(
 			file.cases.reduce((total, bench) => total + bench.count, 0),
 		);
 		expect(formatReport(report)).toContain("banner cases");

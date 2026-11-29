@@ -7,10 +7,15 @@
  * publishes a `PrWake` hook event, and a deliberate done release publishes
  * `PrReadyToMerge`.
  *
- * `informational` is the one judgement here, and it errs towards `false`: a
- * passing check is the only thing a wake can be silent about. A comment, a
- * review, a failure, an error, or a close is something a person or the agent
- * has to look at.
+ * `informational` is the one judgement here: does anything in the batch ask a
+ * person to act? Passing checks, an all-green settle, a bot's comment or
+ * review, and a head move do not. A failure, a human comment, a requested-
+ * changes review, a subscription error, or an expiry does.
+ *
+ * A merge or a close ends the conversation: it makes the batch informational
+ * even when a human comment or a review is in it, because the pull request is
+ * over and there is nothing left to look at. A failure or a requested-changes
+ * review still wins over it, so a merge cannot bury a red check or a refusal.
  *
  * A head move is not in that list because it is never delivered at all: the
  * agent already knows which commits it pushed, and a push that came from
@@ -25,13 +30,59 @@ import type { PrRef } from "./ref.ts";
 
 const PASSING_CONCLUSIONS = new Set(["success", "neutral", "skipped"]);
 
-/** A batch is informational only when every event is a pass or an all-green settle. */
+/** A merge or a close: the pull request is over, whatever else the batch holds. */
+const TERMINAL = new Set(["pr.merged", "pr.closed"]);
+
+/** A watch that broke, or one that gave up. Neither is silent. */
+const BROKEN = new Set(["subscription.error", "subscription.expired"]);
+
+const changesRequested = (state: string): boolean =>
+	state.toLowerCase().replace(/[^a-z]/g, "") === "changesrequested";
+
+/**
+ * What in a batch asks a person to act, even next to a merge or a bot comment.
+ * These are checked first, so a terminal event cannot bury one.
+ */
+function asksForYou(event: PrEvent): boolean {
+	switch (event.type) {
+		case "check.completed":
+			return !PASSING_CONCLUSIONS.has(event.conclusion);
+		case "checks.settled":
+			return event.state !== "success" || event.failed.length > 0;
+		case "review.submitted":
+			return changesRequested(event.review.state);
+		default:
+			return BROKEN.has(event.type);
+	}
+}
+
+/**
+ * A batch is informational when nothing in it asks a person to act: passing
+ * checks, an all-green settle, a bot's comment or review, a head move, or a
+ * merge or close. A human comment, a failure, a requested-changes review, or a
+ * broken watch is not — except that a merge or close supersedes a comment or
+ * review, while a failure or a requested-changes review supersedes the merge.
+ */
 export function isInformational(events: PrEvent[]): boolean {
 	if (events.length === 0) return false;
+	if (events.some(asksForYou)) return false;
+	// The pull request is over, and the agent is the one that ended it. A comment
+	// or review in the same batch is history now, not a question — a banner about
+	// it would ask for a look at something that no longer exists.
+	if (events.some((event) => TERMINAL.has(event.type))) return true;
 	return events.every((event) => {
-		if (event.type === "check.completed") return PASSING_CONCLUSIONS.has(event.conclusion);
-		if (event.type === "checks.settled") return event.state === "success" && event.failed.length === 0;
-		return false;
+		switch (event.type) {
+			case "comment.created":
+				return event.comment.bot;
+			case "review.submitted":
+				return event.review.bot;
+			case "check.completed":
+			case "checks.settled":
+			case "head.updated":
+				return true;
+			default:
+				return false;
+		}
 	});
 }
 
