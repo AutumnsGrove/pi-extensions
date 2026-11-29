@@ -325,7 +325,7 @@ export default function parallelExtension(pi: ExtensionAPI): void {
 				authLine,
 				`Month: ${ledger.month}`,
 				`Queries: ${ledger.queries.toLocaleString()} / ${config.hardLimitQueries.toLocaleString()} (soft ${config.softLimitQueries.toLocaleString()})`,
-				`Search requests: ${ledger.searchRequests.toLocaleString()} · Extract URLs: ${ledger.extractUrls.toLocaleString()}`,
+				`Search requests: ${ledger.searchRequests.toLocaleString()} · Image requests: ${ledger.imageRequests.toLocaleString()} · Extract URLs: ${ledger.extractUrls.toLocaleString()}`,
 				`Estimated spend: ${formatUsd(ledger.usd)} / ${formatUsd(config.hardLimitUsd)}`,
 				`Config: ${configPath()}`,
 			];
