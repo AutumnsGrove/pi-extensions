@@ -119,6 +119,23 @@ describe("QuotaStore", () => {
 		expect(store.read().queries).toBe(0);
 		expect(store.read().usd).toBe(0);
 	});
+
+	it("reads a ledger written before the image counter existed as zero", () => {
+		const path = join(tempDir(), "quota.json");
+		writeJson(path, {
+			version: 1,
+			month: monthKey(),
+			queries: 2,
+			usd: 0.002,
+			searchRequests: 2,
+			extractUrls: 0,
+			updatedAt: new Date().toISOString(),
+		});
+		const store = new QuotaStore(path, limits);
+		expect(store.read().imageRequests).toBe(0);
+		store.reserve({ queries: 1, usd: 0.001, imageRequests: 1 });
+		expect(store.read().imageRequests).toBe(1);
+	});
 });
 
 const writeJson = (path: string, value: unknown): void => {

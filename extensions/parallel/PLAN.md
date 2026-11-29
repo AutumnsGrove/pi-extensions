@@ -24,13 +24,21 @@ first-class agent tools, and we want two things the official
   advanced_settings: { full_content } }`; response
   `{ extract_id, results: [{ ..., full_content? }], errors, warnings, usage,
   session_id }`.
+- Images: `POST https://api.parallel.ai/v1/images/search`
+  body `{ search_queries, objective, mode, session_id, client_model,
+  advanced_settings: { location, max_results } }`; `search_queries` is required,
+  only the first 3 are used, `mode` is `fast`|`advanced` (API default
+  `advanced`), `max_results` 1–20; response
+  `{ search_id, results: [{ title, image_url, source_page_url, width, height }],
+  warnings, usage, session_id }`.
 - Auth header: `x-api-key: <PARALLEL_API_KEY>`. Use `/v1`, not `/v1beta`.
 - OAuth 2.0 + PKCE against `https://platform.parallel.ai`:
   authorize at `/getKeys/authorize`, exchange at `/getKeys/token`; the returned
   `access_token` **is** the user's Parallel API key. `client_id` is the loopback
   hostname (`127.0.0.1`); `scope=key:read`.
 - Pricing: Search `$1/1k` (`turbo`/`fast`) or `$5/1k` (`basic`/`advanced`),
-  10 results included, `$1/1k` additional; Extract `$1/1k` URLs.
+  10 results included, `$1/1k` additional; Extract `$1/1k` URLs; Images `$1/1k`
+  (`fast`) or `$5/1k` (`advanced`), with all 20 results included.
 - Free tier: *up to 5,000 requests/month* plus `$5/month` credits; overage is
   billed. Hence the local ledger is really about never being billed.
 
@@ -142,10 +150,18 @@ guard; its `web_search` is fixed to `fast` mode.
 
 ## Decisions
 
-- Tools are named `web_search` / `web_fetch` (not namespaced in the tool name).
-  Don't install the official extension at the same time or the names will
-  collide.
+- Tools are named `web_search` / `web_fetch` / `image_search` (not namespaced
+  in the tool name). Don't install the official extension at the same time or
+  the names will collide.
 - Extract requests full content when summarizing, excerpts otherwise.
+- Image search defaults to `fast`, unlike the API's own `advanced` default: the
+  extension is budget-first, `advanced` costs 5x, and the model can ask for it
+  per call. Results are charged per request, not per image, so `max_results` is
+  a context decision rather than a cost one.
+- The Decisions API is deliberately not implemented. Its whole draw is a typed
+  answer (probability, choice, score) from a model that never sees the web, and
+  the API's grounded citations feed retrieved evidence back into that model,
+  which spends context on justifying the answer instead of making it.
 - Model cost is tracked by pi (via tool `usage`); it is **not** counted against
   the Parallel quota, since it is not a Parallel request.
 
@@ -155,7 +171,7 @@ guard; its `web_search` is fixed to `fast` mode.
   month rollover.
 - `cost.test.ts` — tier pricing and extra-result pricing.
 - `config.test.ts` — defaults, clamping, invalid input.
-- `format.test.ts` — result/page rendering and clipping.
+- `format.test.ts` — result/page/image rendering and clipping.
 - `summarize.test.ts` — prompt construction and escaping.
 - `auth.test.ts` — PKCE shape and auth.json round-trip/corruption safety.
 - `index.test.ts` — registration wiring and the hard-fail path (asserts the tool

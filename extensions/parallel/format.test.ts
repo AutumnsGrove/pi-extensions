@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { ParallelExtractResponse, ParallelSearchResponse } from "./client.ts";
-import { clipPages, formatExtractResults, formatSearchResults, pageContents } from "./format.ts";
+import type {
+	ParallelExtractResponse,
+	ParallelImageSearchResponse,
+	ParallelSearchResponse,
+} from "./client.ts";
+import {
+	clipPages,
+	formatExtractResults,
+	formatImageResults,
+	formatSearchResults,
+	pageContents,
+} from "./format.ts";
 
 const searchResponse: ParallelSearchResponse = {
 	search_id: "search_1",
@@ -42,6 +52,48 @@ describe("formatSearchResults", () => {
 
 	it("handles an empty result set", () => {
 		expect(formatSearchResults({ search_id: "s", results: [] })).toBe("Parallel returned no results.");
+	});
+});
+
+const imageResponse: ParallelImageSearchResponse = {
+	search_id: "search_img",
+	results: [
+		{
+			title: "Golden Gate Bridge at sunset",
+			image_url: "https://example.com/golden-gate-sunset.jpg",
+			source_page_url: "https://example.com/golden-gate",
+			width: 1920,
+			height: 1080,
+		},
+		{
+			title: null,
+			image_url: "https://example.org/untitled.jpg",
+			source_page_url: "https://example.org/travel",
+			width: null,
+			height: null,
+		},
+	],
+};
+
+describe("formatImageResults", () => {
+	it("renders direct image URLs, source pages, and dimensions", () => {
+		const text = formatImageResults(imageResponse);
+		expect(text).toContain("1. Golden Gate Bridge at sunset");
+		expect(text).toContain("Image: https://example.com/golden-gate-sunset.jpg");
+		expect(text).toContain("Page: https://example.com/golden-gate");
+		expect(text).toContain("Size: 1920×1080");
+	});
+
+	it("falls back to the source page when a title is missing", () => {
+		const text = formatImageResults(imageResponse);
+		expect(text).toContain("2. https://example.org/travel");
+		// The second image has no dimensions, so only the first entry gets a Size line.
+		const second = text.slice(text.indexOf("2. https://example.org/travel"));
+		expect(second).not.toContain("Size:");
+	});
+
+	it("handles an empty result set", () => {
+		expect(formatImageResults({ search_id: "s", results: [] })).toBe("Parallel returned no images.");
 	});
 });
 

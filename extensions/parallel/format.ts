@@ -4,7 +4,11 @@ import {
 	formatSize,
 	truncateHead,
 } from "@earendil-works/pi-coding-agent";
-import type { ParallelExtractResponse, ParallelSearchResponse } from "./client.ts";
+import type {
+	ParallelExtractResponse,
+	ParallelImageSearchResponse,
+	ParallelSearchResponse,
+} from "./client.ts";
 
 export interface PageContent {
 	url: string;
@@ -39,6 +43,26 @@ export const formatSearchResults = (response: ParallelSearchResponse): string =>
 			if (text.length > 0) {
 				lines.push(`   ${indent(text)}`);
 			}
+		}
+		lines.push("");
+	});
+	return lines.join("\n").trimEnd();
+};
+
+export const formatImageResults = (response: ParallelImageSearchResponse): string => {
+	if (response.results.length === 0) {
+		return "Parallel returned no images.";
+	}
+	const lines: string[] = [`Parallel returned ${response.results.length} image(s).`, ""];
+	response.results.forEach((image, index) => {
+		const title = image.title?.trim() || image.source_page_url?.trim() || image.image_url;
+		lines.push(`${index + 1}. ${title}`);
+		lines.push(`   Image: ${image.image_url}`);
+		if (image.source_page_url?.trim()) {
+			lines.push(`   Page: ${image.source_page_url.trim()}`);
+		}
+		if (image.width && image.height) {
+			lines.push(`   Size: ${image.width}×${image.height}`);
 		}
 		lines.push("");
 	});

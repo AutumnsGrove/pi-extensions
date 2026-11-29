@@ -1,11 +1,11 @@
 # parallel
 
-Parallel-backed web search and page reading for pi, with a local monthly quota
-hard cap and model-summarized page reading.
+Parallel-backed web search, image search and page reading for pi, with a local
+monthly quota hard cap and model-summarized page reading.
 
-pi has no built-in way to read the web. This extension adds two tools backed by
-[Parallel](https://parallel.ai)'s Search and Extract APIs, and makes two
-guarantees the fetch tools usually don't: page content can be read by the
+pi has no built-in way to read the web. This extension adds three tools backed
+by [Parallel](https://parallel.ai)'s Search, Images and Extract APIs, and makes
+two guarantees the fetch tools usually don't: page content can be read by the
 active pi model instead of landing in context raw, and the account can never be
 pushed past a locally enforced monthly budget.
 
@@ -55,6 +55,29 @@ web_fetch({ urls: ["https://example.com/changelog"],
   — summarized with openrouter/deepseek/deepseek-v4.1-flash
 ```
 
+**`image_search`**
+
+| Parameter | Notes |
+| --- | --- |
+| `search_queries` | Required. 1–3 keyword queries, each under 200 characters (only the first 3 are used). |
+| `objective` | Optional, up to 5,000 characters. What a good image looks like, and what to exclude. |
+| `mode` | `fast` (default) or `advanced` (5x price). |
+| `max_results` | 1–20; default 10. |
+
+Returns direct `image_url` links, the `source_page_url` each appears on, and the
+image dimensions when Parallel reports them (they are often omitted in `fast`
+mode). Up to 20 images come back per request at no extra charge, so result count
+never changes the price.
+
+```text
+image_search({ search_queries: ["eames lounge chair"],
+               objective: "Product photo on a white background" })
+→ 1. Eames Lounge Chair
+     Image: https://…/chair.jpg
+     Page: https://…/eames-lounge-chair
+     Size: 1600×1067
+```
+
 ## Authentication
 
 ```
@@ -85,7 +108,8 @@ and overage is billed. Every request is reserved against a local ledger
 | Hard spend | $4.00 estimated | Call refused with an error, nothing sent. |
 
 - `web_search` costs 1 request; `web_fetch` costs 1 request **per URL**
-  (matching Parallel billing).
+  (matching Parallel billing); `image_search` costs 1 request for up to 20
+  images.
 - Failed or cancelled requests are refunded.
 - The ledger is keyed by month (`YYYY-MM`) and resets automatically.
 - The footer shows `parallel <used>/<hard> · <usd>` live.
@@ -105,7 +129,9 @@ Optional file at `~/.pi/agent/parallel/config.json` (see
   "hardLimitQueries": 4000,
   "hardLimitUsd": 4,
   "searchMode": "fast",
+  "imageMode": "fast",
   "defaultMaxResults": 10,
+  "defaultImageResults": 10,
   "maxSummaryChars": 120000
 }
 ```
@@ -115,11 +141,14 @@ The soft limit is clamped to the hard limit. Pricing used for the estimate
 
 - Search: `$1/1,000` `turbo`/`fast`, `$5/1,000` `basic`/`advanced`; 10 results
   included, `$1/1,000` beyond that.
+- Images: `$1/1,000` `fast`, `$5/1,000` `advanced`; up to 20 images included, so
+  there is no per-result charge.
 - Extract: `$1/1,000` URLs.
 
 ## How it works
 
-- **Transport** — `POST https://api.parallel.ai/v1/search` and `/v1/extract`
+- **Transport** — `POST https://api.parallel.ai/v1/search`, `/v1/images/search`
+  and `/v1/extract`
   with the Parallel key as an `x-api-key` header. Requests carry a stable
   `session_id` and the active `client_model` for correlation.
 - **Quota** — `QuotaStore.reserve()` is an atomic read-modify-write guarded by
@@ -136,17 +165,18 @@ The soft limit is clamped to the hard limit. Pricing used for the estimate
 
 - Reads the `parallel` credential from `~/.pi/agent/auth.json`, or
   `PARALLEL_API_KEY` from the environment.
-- Makes HTTPS requests to `api.parallel.ai` (search/extract) and
+- Makes HTTPS requests to `api.parallel.ai` (search/images/extract) and
   `platform.parallel.ai` (OAuth) only.
 - Writes the `parallel` credential to `auth.json`, the quota ledger to
   `~/.pi/agent/parallel/quota.json`, and optionally reads
   `~/.pi/agent/parallel/config.json`.
-- No telemetry. Search queries and fetched URLs go only to Parallel.
+- No telemetry. Search queries, image queries and fetched URLs go only to
+  Parallel.
 
 ## Notes and limitations
 
-- Only Search and Extract are implemented. Task, Responses, FindAll, and
-  Monitor are out of scope.
+- Only Search, Images and Extract are implemented. Task, Responses, Decisions,
+  FindAll, Places and Monitor are out of scope.
 - We deliberately did **not** use the Parallel Search MCP. See
   [`PLAN.md`](./PLAN.md#mcp-fallback-breadcrumb) for why, and for the recipe to
   switch later if the direct REST integration proves fragile.

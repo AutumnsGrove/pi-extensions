@@ -5,12 +5,14 @@ import { dirname } from "node:path";
  * A unit of Parallel usage.
  *
  * `queries` is the billing-relevant request count: one per Search request,
- * one per URL for Extract. `usd` is the estimated cost of those requests.
+ * one per Images request, one per URL for Extract. `usd` is the estimated cost
+ * of those requests.
  */
 export interface QuotaCost {
 	queries: number;
 	usd: number;
 	searchRequests?: number;
+	imageRequests?: number;
 	extractUrls?: number;
 }
 
@@ -22,6 +24,7 @@ export interface QuotaLedger {
 	queries: number;
 	usd: number;
 	searchRequests: number;
+	imageRequests: number;
 	extractUrls: number;
 	updatedAt: string;
 }
@@ -65,6 +68,7 @@ export const emptyLedger = (month: string = monthKey()): QuotaLedger => ({
 	queries: 0,
 	usd: 0,
 	searchRequests: 0,
+	imageRequests: 0,
 	extractUrls: 0,
 	updatedAt: new Date().toISOString(),
 });
@@ -74,6 +78,7 @@ const applyCost = (ledger: QuotaLedger, cost: QuotaCost, sign: 1 | -1): QuotaLed
 	queries: Math.max(0, ledger.queries + sign * cost.queries),
 	usd: Math.max(0, ledger.usd + sign * cost.usd),
 	searchRequests: Math.max(0, ledger.searchRequests + sign * (cost.searchRequests ?? 0)),
+	imageRequests: Math.max(0, ledger.imageRequests + sign * (cost.imageRequests ?? 0)),
 	extractUrls: Math.max(0, ledger.extractUrls + sign * (cost.extractUrls ?? 0)),
 	updatedAt: new Date().toISOString(),
 });
@@ -149,6 +154,10 @@ export class QuotaStore {
 					typeof parsed.searchRequests === "number" && parsed.searchRequests >= 0
 						? parsed.searchRequests
 						: base.searchRequests,
+				imageRequests:
+					typeof parsed.imageRequests === "number" && parsed.imageRequests >= 0
+						? parsed.imageRequests
+						: base.imageRequests,
 				extractUrls:
 					typeof parsed.extractUrls === "number" && parsed.extractUrls >= 0
 						? parsed.extractUrls

@@ -55,7 +55,12 @@ const toolContext = () => ({
 	ui: { setStatus: vi.fn(), notify: vi.fn() },
 });
 
-const writeLedger = (agentDir: string, queries: number, usd = queries * 0.001): void => {
+const writeLedger = (
+	agentDir: string,
+	queries: number,
+	usd = queries * 0.001,
+	breakdown: { searchRequests?: number; imageRequests?: number; extractUrls?: number } = {}
+): void => {
 	const dir = join(agentDir, "parallel");
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(
@@ -65,8 +70,9 @@ const writeLedger = (agentDir: string, queries: number, usd = queries * 0.001): 
 			month: monthKey(),
 			queries,
 			usd,
-			searchRequests: 0,
-			extractUrls: 0,
+			searchRequests: breakdown.searchRequests ?? 0,
+			imageRequests: breakdown.imageRequests ?? 0,
+			extractUrls: breakdown.extractUrls ?? 0,
 			updatedAt: new Date().toISOString(),
 		}),
 		"utf-8"
@@ -103,7 +109,7 @@ describe("parallel extension wiring", () => {
 			"parallel-logout",
 			"parallel-reset-quota",
 		]);
-		expect([...tools.keys()].sort()).toEqual(["web_fetch", "web_search"]);
+		expect([...tools.keys()].sort()).toEqual(["image_search", "web_fetch", "web_search"]);
 	});
 
 	it("sets the quota status on session_start", () => {
@@ -112,6 +118,18 @@ describe("parallel extension wiring", () => {
 		const ctx = toolContext();
 		handlers.get("session_start")?.({}, ctx);
 		expect(ctx.ui.setStatus).toHaveBeenCalledWith("parallel", expect.stringContaining("/4,000"));
+	});
+
+	it("/parallel reports image requests next to the search and extract breakdown", async () => {
+		writeLedger(agentDir, 3, 0.007, { imageRequests: 3 });
+		const { pi, commands } = createMockPi();
+		parallelExtension(pi);
+		const ctx = toolContext();
+		await commands.get("parallel")!.handler("", ctx);
+		expect(ctx.ui.notify).toHaveBeenCalledWith(
+			expect.stringContaining("Image requests: 3"),
+			"info"
+		);
 	});
 });
 
@@ -141,6 +159,17 @@ describe("local hard cap", () => {
 				undefined,
 				toolContext()
 			)
+		).rejects.toThrow(/request ceiling/);
+	});
+
+	it("image_search refuses before any network call when the request ceiling is reached", async () => {
+		writeLedger(agentDir, 4_000);
+		const { pi, tools } = createMockPi();
+		parallelExtension(pi);
+		const tool = tools.get("image_search");
+		expect(tool).toBeDefined();
+		await expect(
+			tool!.execute("id", { search_queries: ["golden gate bridge"] }, undefined, undefined, toolContext())
 		).rejects.toThrow(/request ceiling/);
 	});
 });
