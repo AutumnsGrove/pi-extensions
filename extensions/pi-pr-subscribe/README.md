@@ -218,7 +218,7 @@ configured hooks and in-process consumers (`pi-attention`) can see it:
 
 | Event | Fields | Fires when |
 | --- | --- | --- |
-| `PrWake` | `owner`, `repo`, `pullNumber`, `eventTypes`, `informational`, `summary` | A batch is delivered. `informational` is true only for passing checks and all-green settles, with no comment, review, failure, error, or close. |
+| `PrWake` | `owner`, `repo`, `pullNumber`, `eventTypes`, `informational`, `summary` | A batch is delivered. `informational` is true when nothing in it asks a person to act: passing checks, an all-green settle, a bot's comment or review, a head move, and a merge or close. A failure, a human comment, a requested-changes review, a subscription error, or an expiry makes it false. A merge or close supersedes a comment or review in the same batch, but a failure or a requested-changes review supersedes the merge. |
 | `PrReadyToMerge` | `owner`, `repo`, `pullNumber`, `reason?` | A deliberate done release (`unsubscribe_pr_activity({ done: true })`). Merge, close, expiry, `/subscribe off`, and a plain unsubscribe do not emit it. |
 
 The event goes out before the message, so a consumer knows which turn is about

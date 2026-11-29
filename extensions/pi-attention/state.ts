@@ -10,9 +10,9 @@
  * release means the release did not finish the job, and it is the one outcome
  * that must never go quiet.
  *
- * Only one case is left to the model: an informational wake (passing checks)
- * where the agent still did something. Did it report something worth reading,
- * or was the work invisible and the turn a no-op?
+ * Only one case is left to the model: an informational wake (passing checks,
+ * bot chatter, a merge) where the agent still did something. Did it report
+ * something worth reading, or was the work invisible and the turn a no-op?
  */
 
 import type { AttentionUpdate, TurnFacts } from "./types.ts";
@@ -22,6 +22,8 @@ export type RuleOutcome =
 	| { kind: "model"; reason: string };
 
 const decided = (update: AttentionUpdate): RuleOutcome => ({ kind: "decided", update });
+
+const TERMINAL = new Set(["pr.merged", "pr.closed"]);
 
 /** Turn facts with nothing meaningful still become `idle`. */
 export function decideRules(facts: TurnFacts): RuleOutcome {
@@ -55,6 +57,16 @@ export function decideRules(facts: TurnFacts): RuleOutcome {
 				state: "needs_you",
 				source: "rule",
 				reason: "the pull request needs you",
+			});
+		}
+		// Nothing is left to do on a merged or closed pull request, whatever the
+		// agent did in the turn that ended it. A failure in the batch keeps its
+		// `needs_you` above, so a merge cannot bury a red check.
+		if (payload.eventTypes.some((type) => TERMINAL.has(type))) {
+			return decided({
+				state: "idle",
+				source: "rule",
+				reason: "the pull request is merged or closed",
 			});
 		}
 		if (facts.toolCalls === 0) {

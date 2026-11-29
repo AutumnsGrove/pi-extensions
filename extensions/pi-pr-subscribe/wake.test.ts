@@ -26,11 +26,35 @@ const comment = (): PrEvent => ({
 	comment: { id: "1", kind: "issue", author: "AutumnsGrove", bot: false, body: "look" },
 });
 
+const botComment = (): PrEvent => ({
+	type: "comment.created",
+	comment: { id: "2", kind: "issue", author: "github-actions[bot]", bot: true, body: "status" },
+});
+
 describe("isInformational", () => {
-	it("is true only for passing checks and an all-green settle", () => {
+	it("is true for the deliveries nobody has to act on", () => {
 		expect(isInformational([check("success")])).toBe(true);
 		expect(isInformational([check("skipped"), check("neutral")])).toBe(true);
 		expect(isInformational([settle("success"), check("success")])).toBe(true);
+	});
+
+	it("is true for a bot comment, a merge, or a close", () => {
+		expect(isInformational([botComment()])).toBe(true);
+		expect(isInformational([check("success"), botComment()])).toBe(true);
+		expect(
+			isInformational([
+				{
+					type: "review.submitted",
+					review: { id: "1", bot: true, author: "pi-review[bot]", state: "COMMENTED", body: "clean" },
+				},
+			])
+		).toBe(true);
+		expect(isInformational([{ type: "pr.merged", number: 1 }])).toBe(true);
+		expect(isInformational([{ type: "pr.closed", number: 1 }])).toBe(true);
+		// Never delivered, but if one ever reached a batch it asks for nothing.
+		expect(isInformational([{ type: "head.updated", to: "bbb" }])).toBe(true);
+		// The pull request is over; a human comment in the same batch is history.
+		expect(isInformational([comment(), { type: "pr.closed", number: 1 }])).toBe(true);
 	});
 
 	it("is false for anything that asks for a human or the agent", () => {
@@ -47,11 +71,18 @@ describe("isInformational", () => {
 				},
 			])
 		).toBe(false);
-		expect(isInformational([{ type: "head.updated", to: "bbb" }])).toBe(false);
 		expect(isInformational([{ type: "subscription.error", kind: "auth", message: "bad" }])).toBe(false);
 		expect(isInformational([{ type: "subscription.expired", quietMs: 1 }])).toBe(false);
-		expect(isInformational([{ type: "pr.merged", number: 1 }])).toBe(false);
-		expect(isInformational([{ type: "pr.closed", number: 1 }])).toBe(false);
+	});
+
+	it("keeps a failure loud even next to a merge", () => {
+		expect(isInformational([check("failure"), { type: "pr.merged", number: 1 }])).toBe(false);
+		expect(
+			isInformational([
+				{ type: "review.submitted", review: { id: "2", bot: true, state: "CHANGES_REQUESTED", body: "fix" } },
+				{ type: "pr.merged", number: 1 },
+			])
+		).toBe(false);
 	});
 
 	it("is false when green and not-green are mixed", () => {

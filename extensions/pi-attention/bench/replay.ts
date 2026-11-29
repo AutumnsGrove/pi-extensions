@@ -53,7 +53,12 @@ export interface BenchCase {
 		released: boolean;
 		releaseReason?: string;
 		lastText?: string;
-		wake?: PrWakePayload;
+		/**
+		 * The recorded wake, plus what the current wake classifier makes of it when
+		 * the recorded value is out of date. `informational` stays exactly as the
+		 * log wrote it, so the provenance is not lost.
+		 */
+		wake?: PrWakePayload & { informationalNow?: boolean };
 	};
 	/** The decision model's recorded answer, when the live cascade asked it. */
 	answers?: Record<string, ClassifierAnswer>;
@@ -113,7 +118,17 @@ const QUIET = new Set<AttentionState>(["waiting", "idle"]);
 
 export function toFacts(bench: BenchCase["facts"]): TurnFacts {
 	return {
-		...(bench.wake ? { wake: { payload: bench.wake, receivedAt: 0 } } : {}),
+		...(bench.wake
+			? {
+					wake: {
+						payload: {
+							...bench.wake,
+							informational: bench.wake.informationalNow ?? bench.wake.informational,
+						},
+						receivedAt: 0,
+					},
+				}
+			: {}),
 		toolCalls: bench.toolCalls,
 		...(bench.lastText ? { lastText: bench.lastText } : {}),
 		released: bench.released,
@@ -273,12 +288,20 @@ export function formatReport(report: BenchReport): string {
 		`quiet cases   ${report.quiet.agreed}/${report.quiet.rows} agree · ${woken} of them bannered (${percent(woken, report.quiet.rows)}) · ${missed} stayed quiet when it needed you`,
 	];
 	if (report.historical.length > 0) {
-		lines.push(
-			`historical     ${rows(report.historical)} replayed but not scored: ${report.historical[0]?.historical ?? "the shape cannot happen now"}`,
-		);
+		// Two shapes can be historical at once, and the first reason used to stand
+		// for all of them. Name each one with the rows it accounts for.
+		const reasons = new Map<string, number>();
+		for (const result of report.historical) {
+			const reason = result.historical ?? "the shape cannot happen any more";
+			reasons.set(reason, (reasons.get(reason) ?? 0) + result.count);
+		}
+		lines.push(`historical     ${rows(report.historical)} replayed but not scored:`);
+		for (const [reason, count] of reasons) lines.push(`               ${count} ${reason}`);
 	}
 	if (report.unreplayable.length > 0) {
-		lines.push(`not replayable  ${rows(report.unreplayable)} (the model answered, and no answer was recorded)`);
+		lines.push(
+			`not replayable  ${rows(report.unreplayable)} (the cascade now asks the model, and no answer was recorded)`,
+		);
 	}
 	return lines.join("\n");
 }
@@ -308,6 +331,9 @@ export function parseBench(value: unknown): BenchFile {
 		}
 		if (bench.historical !== undefined && typeof bench.historical !== "string") {
 			throw new Error(`cases.json: ${bench.id} has a historical note that is not a string`);
+		}
+		if (bench.facts.wake?.informationalNow !== undefined && typeof bench.facts.wake.informationalNow !== "boolean") {
+			throw new Error(`cases.json: ${bench.id} has a reclassification that is not a boolean`);
 		}
 	}
 	return file;

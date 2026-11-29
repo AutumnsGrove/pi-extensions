@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { decideRules, isSameUpdate } from "./state.ts";
 import type { AttentionUpdate, TurnFacts, WakeSignal } from "./types.ts";
 
-const wake = (informational: boolean): WakeSignal => ({
+const wake = (informational: boolean, eventTypes = ["checks.settled"]): WakeSignal => ({
 	receivedAt: 1,
 	payload: {
 		owner: "AutumnsGrove",
 		repo: "pi-extensions",
 		pullNumber: 63,
-		eventTypes: ["checks.settled"],
+		eventTypes,
 		informational,
 		summary: "checks settled",
 	},
@@ -64,6 +64,21 @@ describe("decideRules", () => {
 
 	it("waits on an informational wake that made no tool calls", () => {
 		expect(state(decideRules(facts({ wake: wake(true), toolCalls: 0 })))).toBe("waiting");
+	});
+
+	it("is idle once the pull request is merged or closed", () => {
+		for (const type of ["pr.merged", "pr.closed"]) {
+			for (const toolCalls of [0, 5]) {
+				const outcome = decideRules(facts({ wake: wake(true, [type]), toolCalls }));
+				expect(state(outcome)).toBe("idle");
+				if (outcome.kind === "decided") {
+					expect(outcome.update.reason).toBe("the pull request is merged or closed");
+				}
+			}
+		}
+		// A merge does not bury a failure: that batch is not informational, and the
+		// needs_you above wins.
+		expect(state(decideRules(facts({ wake: wake(false, ["pr.merged"]), toolCalls: 2 })))).toBe("needs_you");
 	});
 
 	it("sends an informational wake with work to the model", () => {

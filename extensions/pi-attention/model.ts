@@ -3,10 +3,10 @@
  *
  * The model sees a compact state (the PR wake and the agent's last message) and
  * answers a bool and a choice. Neither answer is trusted blindly: `needsYouAt`
- * must be met to report, and `nothingToDoAt` must be met before a turn may be
- * silent. Anything else — a missing answer, a refused request, a timeout, an
- * unreachable model — becomes `needs_you`, so an outage gets a sound rather
- * than silence.
+ * must be met to report, and a quiet outcome must explain itself before a turn
+ * may be silent. Anything else — a missing answer, a refused request, a
+ * timeout, an unreachable model — becomes `needs_you`, so an outage gets a
+ * sound rather than silence.
  */
 
 import type { ClassifierAnswer, ClassifierQuestion, JsonObject } from "@earendil-works/pi-ai";
@@ -101,7 +101,24 @@ export function interpretAttention(
 		};
 	}
 
-	// Neither threshold was met: fail loud rather than go quiet.
+	// The bool answers "does this need the user"; the outcome says what the turn
+	// produced. A confident `reported` next to a confident "no" is not a
+	// contradiction to resolve loud: the agent reported, and nobody was asked
+	// for anything. Quiet, and named as reported rather than as a no-op.
+	if (outcome?.choice === "reported" && outcome.probability >= config.needsYouAt) {
+		return {
+			model,
+			update: {
+				state: "waiting",
+				source: "model",
+				confidence: outcome.probability,
+				reason: `reported, nothing asked of you (needs_you ${needsYou.toFixed(2)}, reported ${outcome.probability.toFixed(2)}, ${durationMs}ms)`,
+			},
+		};
+	}
+
+	// Neither answer cleared its bar. A `blocked` outcome lands here on purpose:
+	// the agent says it is stuck, and only a confident bool may overrule that.
 	return {
 		model,
 		update: {

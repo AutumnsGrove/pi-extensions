@@ -24,10 +24,10 @@ and `permissions` is about tool safety, so the policy needs its own extension.
 | State | Meaning |
 | --- | --- |
 | `working` | The agent is running a turn |
-| `needs_you` | Blocked, asking, a wake that wants a human, or a prompt is open |
+| `needs_you` | Blocked, asking, a human's comment or a requested-changes review, a failing check, a failed run, or a prompt is open |
 | `waiting` | Nothing to do until something external happens (CI running, review pending) |
 | `ready` | The PR was deliberately released as done |
-| `idle` | Settled with nothing outstanding (an ordinary turn) |
+| `idle` | Settled with nothing outstanding (an ordinary turn, or a merged or closed PR) |
 
 The event is published on the hooks bus, so `sounds` maps it, a configured hook
 can act on it, and a remote runner can show it as a per-session badge.
@@ -38,10 +38,14 @@ can act on it, and a remote runner can show it as a per-session badge.
    `needs_you` — ahead of everything else, including a done release, because it
    is the one outcome that must never go quiet. A failed *attempt* is not a
    failed run: pi retries a transient error in place, so only the settled
-   outcome (or a final message that is still an error) counts. A comment, a
-   requested-changes review, a subscription error, or an open prompt is
-   `needs_you`; a passing-check wake that made no tool calls is `waiting`; so is
-   a wake whose only other event is a head already at this checkout's tip; a
+   outcome (or a final message that is still an error) counts. A human comment,
+   a requested-changes review, a failing check, a subscription error, or an open
+   prompt is `needs_you`. A bot's comment or review, passing checks, and a head
+   move are not: they wake the agent, not a person. A merged or closed pull
+   request is `idle`, whatever else the batch holds — a merge or close supersedes
+   a comment or review in the same batch, because the conversation is over — but
+   a failure or a requested-changes review keeps its `needs_you`, so a merge
+   cannot bury one. A passing-check wake that made no tool calls is `waiting`; a
    deliberate done release is `ready`; an ordinary turn, or a run you aborted
    yourself, is `idle`.
 2. **A decision model** classifies the one ambiguous case: a wake that was
@@ -53,6 +57,22 @@ model can only ever answer the ambiguous middle. The model path never blocks a
 turn (it answers after settlement), never calls a chat model, and fails loud: a
 timeout, a refused request, a missing answer, or no configured model at all is
 `needs_you` — a sound, never silence.
+
+The two model answers are read together, not as a vote. The bool answers "does
+this need the user"; the outcome says what the turn produced.
+
+| Bool | Outcome | State |
+| --- | --- | --- |
+| `needs_you` at or above `needsYouAt` | anything | `needs_you` |
+| below it | `nothing_to_do` at or above `nothingToDoAt` | `waiting` |
+| below it | `reported` at or above `needsYouAt` | `waiting` — the agent said what it did, and nothing was asked of you |
+| below it | `blocked`, or no outcome confident enough | `needs_you` — the agent may be asking, so this stays loud |
+
+A confident "reported" next to a confident "does not need you" used to banner
+with `not confident enough to stay silent`. That was the largest single source
+of noise: in the recorded window 49 of the 59 fail-loud cases were exactly that
+shape. It is now `waiting`, and `blocked` remains the one disagreement that is
+allowed to interrupt.
 
 ## Configuration
 
@@ -79,7 +99,7 @@ Under `attention` in `~/.pi/agent/settings.json` and `.pi/settings.json`:
 | `enabled` | `true` | Off means no decisions and no events at all. |
 | `models` | Jev 1.14, then Microsoft Decision 1.1 | Ordered cascade. Empty means rules only. |
 | `timeoutSeconds` | `2.5` | Per model, before falling through. |
-| `needsYouAt` | `0.5` | Probability at or above which a turn needs you. |
+| `needsYouAt` | `0.5` | Probability at or above which a turn needs you, and at or above which a confident `reported` outcome may stay quiet. |
 | `nothingToDoAt` | `0.85` | Probability "nothing to do" needs before a turn may be silent. |
 | `log` | `true` | Append a verdict record per decision. |
 
@@ -108,10 +128,13 @@ prints the tail.
 
 The log is the input to the calibration pass: the [bench](bench/README.md) replays
 labelled cases from it, and `pnpm attention:bench` scores the current cascade
-against them. The measurement it reports today is blunt — 90 of 208 banner cases
-agree with their label, and 118 bannered with nothing for the user to do — which
-is why the defaults have not been moved: the noise is in the rules, and settling
-it is [#94](https://github.com/AutumnsGrove/pi-extensions/issues/94)'s job.
+against them. It currently reports 168 of 181 scored banner cases agreeing with
+their label, 13 bannered with nothing for the user to do, and 18 rows the rules
+now send to the model with no recorded answer. The 13 are three failing checks
+the agent had already fixed, four `blocked` answers next to a low bool, and six
+outcomes the model was unsure of; the defaults still do not move, because a lower
+threshold buys two rows and risks the quiet direction. The remaining work is a
+fresh log window to score the reclassified wakes, not a different number.
 
 ## What sounds and notify do with it
 

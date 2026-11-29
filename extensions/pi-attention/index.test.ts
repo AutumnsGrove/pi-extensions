@@ -86,13 +86,13 @@ async function load(
 	};
 }
 
-const wake = (informational: boolean) => ({
+const wake = (informational: boolean, eventTypes = ["checks.settled"]) => ({
 	event: "PrWake",
 	input: {
 		owner: "AutumnsGrove",
 		repo: "pi-extensions",
 		pullNumber: 63,
-		eventTypes: ["checks.settled"],
+		eventTypes,
 		informational,
 		summary: "checks settled on 7d62b8f: success (1 total)",
 	},
@@ -177,19 +177,62 @@ describe("states", () => {
 		expect(last?.input.source).toBe("rule");
 	});
 
+	it("is idle once the pull request is merged or closed", async () => {
+		for (const type of ["pr.merged", "pr.closed"]) {
+			const h = await load({ deps: { log: () => undefined, decide: () => Promise.reject(new Error("model called")) } });
+			await h.handler("session_start")?.({ type: "session_start", reason: "startup" }, h.ctx);
+			h.emit("pi-hooks:emit", wake(true, [type]));
+			await h.handler("agent_start")?.({ type: "agent_start" }, h.ctx);
+			await h.handler("tool_call")?.({ toolName: "bash" }, h.ctx);
+			await h.settle();
+			expect(states(h).at(-1)).toBe("idle");
+			expect(h.hookEvents.at(-1)?.input.reason).toBe("the pull request is merged or closed");
+		}
+	});
+
 	it("is ready the moment a done release lands, before the turn settles", async () => {
 		const h = await load();
 		await h.handler("session_start")?.({ type: "session_start", reason: "startup" }, h.ctx);
+		await h.handler("agent_start")?.({ type: "agent_start" }, h.ctx);
 		h.emit("pi-hooks:emit", {
 			event: "PrReadyToMerge",
 			input: { owner: "o", repo: "r", pullNumber: 63, reason: "green, reviews addressed" },
 		});
-		expect(states(h)).toEqual(["ready"]);
+		expect(states(h)).toEqual(["working", "ready"]);
 		expect(h.hookEvents.at(-1)?.input.reason).toBe("released as done: green, reviews addressed");
+		await h.settle();
+		// The release sticks for the turn that made it, and is not published twice.
+		expect(states(h)).toEqual(["working", "ready"]);
+	});
+
+	it("settles the next turn on its own facts, not on an old release", async () => {
+		const h = await load();
+		await h.handler("session_start")?.({ type: "session_start", reason: "startup" }, h.ctx);
+		// A release that lands between turns belongs to no turn. It publishes
+		// `ready` on its own, and the next turn must settle on what it did: with
+		// the old carry in `agent_start`, its settle republished `ready`.
+		h.emit("pi-hooks:emit", {
+			event: "PrReadyToMerge",
+			input: { owner: "o", repo: "r", pullNumber: 63, reason: "green" },
+		});
 		await h.handler("agent_start")?.({ type: "agent_start" }, h.ctx);
 		await h.settle();
-		// The release sticks: the turn that released it settles as ready.
-		expect(states(h).at(-1)).toBe("ready");
+		expect(states(h)).toEqual(["ready", "working", "idle"]);
+	});
+
+	it("records a done release once, though the settle re-confirms it", async () => {
+		const logs: VerdictRecord[] = [];
+		const h = await load({ deps: { log: (record) => logs.push(record) } });
+		await h.handler("session_start")?.({ type: "session_start", reason: "startup" }, h.ctx);
+		await h.handler("agent_start")?.({ type: "agent_start" }, h.ctx);
+		await h.handler("tool_call")?.({ toolName: "unsubscribe_pr_activity" }, h.ctx);
+		h.emit("pi-hooks:emit", {
+			event: "PrReadyToMerge",
+			input: { owner: "o", repo: "r", pullNumber: 63, reason: "green, reviews addressed" },
+		});
+		await h.settle();
+		expect(states(h).filter((state) => state === "ready")).toHaveLength(1);
+		expect(logs.filter((record) => record.state === "ready")).toHaveLength(1);
 	});
 
 	it("is idle for an ordinary turn", async () => {

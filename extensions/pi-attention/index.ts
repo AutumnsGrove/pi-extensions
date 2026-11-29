@@ -135,7 +135,11 @@ export function createAttention(pi: ExtensionAPI, deps: AttentionDeps = {}): voi
 		snapshot: TurnSnapshot = snapshotOf(),
 	): void {
 		if (!config().enabled) return;
+		// One record per published change. A release that the settling turn then
+		// confirms as `ready` is the same decision, and logging it twice inflated
+		// every count taken from the log.
 		const same = isSameUpdate(last, update);
+		if (same) return;
 		last = update;
 		const turn = snapshot.facts;
 		if (config().log) {
@@ -174,7 +178,6 @@ export function createAttention(pi: ExtensionAPI, deps: AttentionDeps = {}): voi
 			});
 		}
 		// Identical consecutive states are noise for a consumer.
-		if (same) return;
 		emitHookEvent(pi, "AttentionChanged", {
 			state: update.state,
 			reason: update.reason,
@@ -303,12 +306,12 @@ export function createAttention(pi: ExtensionAPI, deps: AttentionDeps = {}): voi
 	pi.on("agent_start", (_event, ctx) => {
 		ctxRef = ctx;
 		generation += 1;
-		// Reset the per-turn counters, keeping the wake that caused this turn and a
-		// release that arrived during it.
+		// Reset the per-turn counters, keeping only the wake that caused this turn.
+		// A release belongs to the turn it landed in: carrying it into the next one
+		// would publish `ready` again for a PR that turn did nothing with.
 		facts = {
 			...freshFacts(),
 			...(facts.wake ? { wake: facts.wake } : {}),
-			...(facts.released ? { released: true, ...(facts.releaseReason ? { releaseReason: facts.releaseReason } : {}) } : {}),
 		};
 		publish({ state: "working", source: "rule", reason: "the agent is running" });
 	});
