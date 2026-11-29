@@ -20,12 +20,26 @@ import {
 	extractParallel,
 	isParallelAuthError,
 	searchParallel,
+	searchParallelImages,
 	type ParallelExtractResponse,
+	type ParallelImageSearchResponse,
 	type ParallelSearchResponse,
 } from "./client.ts";
 import { configPath, loadConfig, quotaPath, type ParallelConfig } from "./config.ts";
-import { estimateExtractCost, estimateSearchCost, formatUsd } from "./cost.ts";
-import { formatExtractResults, formatSearchResults, pageContents, truncateForModel } from "./format.ts";
+import {
+	MAX_IMAGE_RESULTS,
+	estimateExtractCost,
+	estimateImageSearchCost,
+	estimateSearchCost,
+	formatUsd,
+} from "./cost.ts";
+import {
+	formatExtractResults,
+	formatImageResults,
+	formatSearchResults,
+	pageContents,
+	truncateForModel,
+} from "./format.ts";
 import { QuotaExceededError, QuotaStore, type QuotaCost, type QuotaLedger, type QuotaLimits } from "./quota.ts";
 import { resolveSummaryModel, summarizePages } from "./summarize.ts";
 
@@ -54,6 +68,13 @@ interface WebFetchDetails {
 	urls?: number;
 	summarized?: boolean;
 	summaryModel?: string;
+	quota?: QuotaSnapshot;
+}
+
+interface ImageSearchDetails {
+	searchId?: string;
+	resultCount?: number;
+	mode?: string;
 	quota?: QuotaSnapshot;
 }
 
@@ -104,6 +125,34 @@ const WebFetchParams = Type.Object({
 
 type WebSearchArgs = Static<typeof WebSearchParams>;
 type WebFetchArgs = Static<typeof WebFetchParams>;
+
+const ImageSearchParams = Type.Object({
+	search_queries: Type.Array(Type.String(), {
+		minItems: 1,
+		description: "1-3 concise keyword queries, each under 200 characters (only the first 3 are used).",
+	}),
+	objective: Type.Optional(
+		Type.String({
+			description:
+				"What a good image looks like, in natural language. Steers the results and excludes wrong matches (e.g. 'the fintech company logo, not a skate ramp').",
+		})
+	),
+	mode: Type.Optional(
+		Type.Union([Type.Literal("fast"), Type.Literal("advanced")], {
+			description:
+				"Image mode. `fast` is cheaper and quicker; `advanced` costs 5x. Defaults to the configured mode (fast).",
+		})
+	),
+	max_results: Type.Optional(
+		Type.Integer({
+			minimum: 1,
+			maximum: MAX_IMAGE_RESULTS,
+			description: `Maximum images to return (default 10, max ${MAX_IMAGE_RESULTS}).`,
+		})
+	),
+});
+
+type ImageSearchArgs = Static<typeof ImageSearchParams>;
 
 const createParallelProvider = (): Provider => ({
 	id: PARALLEL_PROVIDER,
@@ -313,7 +362,7 @@ export default function parallelExtension(pi: ExtensionAPI): void {
 		],
 		parameters: WebSearchParams,
 		annotations: { readOnlyHint: true, openWorldHint: true },
-		namespace: { name: "parallel", description: "Parallel web search and extraction" },
+		namespace: { name: "parallel", description: "Parallel web search, image search, and extraction" },
 		execute: async (_toolCallId, params: WebSearchArgs, signal, _onUpdate, ctx) => {
 			const apiKey = await getApiKey(ctx);
 			const mode = params.mode ?? config.searchMode;
@@ -356,6 +405,62 @@ export default function parallelExtension(pi: ExtensionAPI): void {
 	});
 
 	pi.registerTool({
+		name: "image_search",
+		label: "Image Search",
+		description:
+			"Find images on the live web with Parallel and return direct image URLs, the page each image appears on, and its dimensions. Use when a task needs pictures rather than text: illustration, product or place photos, visual references. Counts as one request against the local Parallel monthly budget, however many images come back.",
+		promptSnippet: "Find images with Parallel (direct image URLs + source pages)",
+		promptGuidelines: [
+			"Use image_search when the answer needs a picture; use web_search for text and web_fetch to read a page.",
+			"Keep search_queries to 1-3 keyword queries and put what a good image looks like in `objective`; image URLs are direct links, so web_fetch the source page when you need surrounding context.",
+		],
+		parameters: ImageSearchParams,
+		annotations: { readOnlyHint: true, openWorldHint: true },
+		namespace: { name: "parallel", description: "Parallel web search, image search, and extraction" },
+		execute: async (_toolCallId, params: ImageSearchArgs, signal, _onUpdate, ctx) => {
+			const apiKey = await getApiKey(ctx);
+			const mode = params.mode ?? config.imageMode;
+			const maxResults = params.max_results ?? config.defaultImageResults;
+			const cost = estimateImageSearchCost(mode);
+			reserve(cost);
+
+			let response: ParallelImageSearchResponse;
+			try {
+				response = await searchParallelImages(
+					config.apiBaseUrl,
+					apiKey,
+					{
+						search_queries: params.search_queries,
+						objective: params.objective,
+						mode,
+						session_id: sessionId,
+						client_model: clientModel(ctx),
+						advanced_settings: { max_results: maxResults },
+					},
+					signal
+				);
+			} catch (error) {
+				quota().refund(cost);
+				throw describeApiError(error);
+			}
+
+			refreshStatus(ctx);
+			const ledger = quota().read();
+			return {
+				content: [
+					{ type: "text", text: withWarning(truncateForModel(formatImageResults(response)), ledger) },
+				],
+				details: {
+					searchId: response.search_id,
+					resultCount: response.results.length,
+					mode,
+					quota: snapshot(ledger),
+				} satisfies ImageSearchDetails,
+			};
+		},
+	});
+
+	pi.registerTool({
 		name: "web_fetch",
 		label: "Web Fetch",
 		description:
@@ -367,7 +472,7 @@ export default function parallelExtension(pi: ExtensionAPI): void {
 		],
 		parameters: WebFetchParams,
 		annotations: { readOnlyHint: true, openWorldHint: true },
-		namespace: { name: "parallel", description: "Parallel web search and extraction" },
+		namespace: { name: "parallel", description: "Parallel web search, image search, and extraction" },
 		execute: async (_toolCallId, params: WebFetchArgs, signal, onUpdate, ctx) => {
 			const apiKey = await getApiKey(ctx);
 			const prompt = params.prompt?.trim();

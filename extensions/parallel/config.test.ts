@@ -62,4 +62,15 @@ describe("loadConfig", () => {
 		expect(DEFAULT_CONFIG.hardLimitQueries).toBe(4_000);
 		expect(DEFAULT_CONFIG.hardLimitUsd).toBe(4);
 	});
+
+	it("defaults image search to the cheap fast mode and 10 results", () => {
+		expect(DEFAULT_CONFIG.imageMode).toBe("fast");
+		expect(DEFAULT_CONFIG.defaultImageResults).toBe(10);
+	});
+
+	it("clamps image results to the API maximum and rejects bad image modes", () => {
+		const config = loadConfig(write({ defaultImageResults: 500, imageMode: "warp" }));
+		expect(config.defaultImageResults).toBe(20);
+		expect(config.imageMode).toBe(DEFAULT_CONFIG.imageMode);
+	});
 });

@@ -103,7 +103,7 @@ describe("parallel extension wiring", () => {
 			"parallel-logout",
 			"parallel-reset-quota",
 		]);
-		expect([...tools.keys()].sort()).toEqual(["web_fetch", "web_search"]);
+		expect([...tools.keys()].sort()).toEqual(["image_search", "web_fetch", "web_search"]);
 	});
 
 	it("sets the quota status on session_start", () => {
@@ -141,6 +141,17 @@ describe("local hard cap", () => {
 				undefined,
 				toolContext()
 			)
+		).rejects.toThrow(/request ceiling/);
+	});
+
+	it("image_search refuses before any network call when the request ceiling is reached", async () => {
+		writeLedger(agentDir, 4_000);
+		const { pi, tools } = createMockPi();
+		parallelExtension(pi);
+		const tool = tools.get("image_search");
+		expect(tool).toBeDefined();
+		await expect(
+			tool!.execute("id", { search_queries: ["golden gate bridge"] }, undefined, undefined, toolContext())
 		).rejects.toThrow(/request ceiling/);
 	});
 });

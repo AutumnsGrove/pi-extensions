@@ -1,4 +1,4 @@
-import type { SearchMode } from "./cost.ts";
+import type { ImageMode, SearchMode } from "./cost.ts";
 
 export interface ParallelUsageItem {
 	name: string;
@@ -33,6 +33,22 @@ export interface ParallelExtractResponse {
 	session_id?: string;
 }
 
+export interface ParallelImageResult {
+	title?: string | null;
+	image_url: string;
+	source_page_url?: string | null;
+	width?: number | null;
+	height?: number | null;
+}
+
+export interface ParallelImageSearchResponse {
+	search_id: string;
+	session_id?: string;
+	results: ParallelImageResult[];
+	warnings?: unknown;
+	usage?: ParallelUsageItem[] | null;
+}
+
 export interface ParallelSearchBody {
 	objective?: string;
 	search_queries: string[];
@@ -51,6 +67,15 @@ export interface ParallelExtractBody {
 	session_id?: string;
 	client_model?: string;
 	advanced_settings?: { full_content?: boolean };
+}
+
+export interface ParallelImageSearchBody {
+	search_queries: string[];
+	objective?: string;
+	mode?: ImageMode;
+	session_id?: string;
+	client_model?: string;
+	advanced_settings?: { location?: string; max_results?: number };
 }
 
 export class ParallelApiError extends Error {
@@ -147,6 +172,14 @@ export const searchParallel = (
 	body: ParallelSearchBody,
 	signal?: AbortSignal
 ): Promise<ParallelSearchResponse> => postJson<ParallelSearchResponse>(baseUrl, "/v1/search", apiKey, body, signal);
+
+export const searchParallelImages = (
+	baseUrl: string,
+	apiKey: string,
+	body: ParallelImageSearchBody,
+	signal?: AbortSignal
+): Promise<ParallelImageSearchResponse> =>
+	postJson<ParallelImageSearchResponse>(baseUrl, "/v1/images/search", apiKey, body, signal);
 
 export const extractParallel = (
 	baseUrl: string,

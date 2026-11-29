@@ -1,10 +1,12 @@
 /**
- * Pricing model for the Parallel Search and Extract APIs, used to estimate
+ * Pricing model for the Parallel Search, Images and Extract APIs, used to estimate
  * month-to-date spend before a request is issued.
  *
  * See https://docs.parallel.ai/getting-started/pricing
  *   - Search:  $1 / 1,000 `turbo` or `fast` requests, $5 / 1,000 `basic`/`advanced`
  *              (10 results included; $1 / 1,000 additional results)
+ *   - Images:  $1 / 1,000 `fast` requests, $5 / 1,000 `advanced`; up to 20 results
+ *              included, so result count never changes the price.
  *   - Extract: $1 / 1,000 URLs
  */
 import type { QuotaCost } from "./quota.ts";
@@ -23,6 +25,18 @@ export const INCLUDED_SEARCH_RESULTS = 10;
 export const EXTRA_SEARCH_RESULT_USD = 0.001;
 export const EXTRACT_URL_USD = 0.001;
 
+/** The Images API has only two modes, and no per-result charge. */
+export const IMAGE_MODES = ["fast", "advanced"] as const;
+export type ImageMode = (typeof IMAGE_MODES)[number];
+
+const IMAGE_REQUEST_USD: Record<ImageMode, number> = {
+	fast: 0.001,
+	advanced: 0.005,
+};
+
+/** The API returns at most 20 images per request; more are clamped down to this. */
+export const MAX_IMAGE_RESULTS = 20;
+
 export const estimateSearchCost = (mode: SearchMode, maxResults = INCLUDED_SEARCH_RESULTS): QuotaCost => {
 	const extraResults = Math.max(0, maxResults - INCLUDED_SEARCH_RESULTS);
 	return {
@@ -31,6 +45,12 @@ export const estimateSearchCost = (mode: SearchMode, maxResults = INCLUDED_SEARC
 		searchRequests: 1,
 	};
 };
+
+export const estimateImageSearchCost = (mode: ImageMode): QuotaCost => ({
+	queries: 1,
+	usd: IMAGE_REQUEST_USD[mode],
+	imageRequests: 1,
+});
 
 export const estimateExtractCost = (urlCount: number): QuotaCost => ({
 	queries: urlCount,

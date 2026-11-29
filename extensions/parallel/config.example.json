@@ -3,7 +3,9 @@
   "hardLimitQueries": 4000,
   "hardLimitUsd": 4,
   "searchMode": "fast",
+  "imageMode": "fast",
   "defaultMaxResults": 10,
+  "defaultImageResults": 10,
   "maxSummaryChars": 120000,
   "platformOrigin": "https://platform.parallel.ai",
   "apiBaseUrl": "https://api.parallel.ai"
