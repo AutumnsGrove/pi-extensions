@@ -95,7 +95,8 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
   `/api/service-accounts` (with `x-org-id`) to mint a key.
 - `index.ts` registers `opencode-go`, reusing `opencodeGoProvider()` from
   `@earendil-works/pi-ai/providers/opencode-go` and replacing only
-  `auth.apiKey.login`.
+  `auth.apiKey.login`. It registers all four wire APIs the catalog routes to,
+  each wrapped so a request always carries a session id (see caveats).
 - `discovery.ts` fetches the live Go ids, enriches them with models.dev metadata,
   and caches the overlay in `~/.pi/agent/opencode-go-models.json`.
 - `usage.ts` calls `GET /api/go/status` and converts micro-cents (1e-8 USD) to
@@ -108,7 +109,11 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
 - Some Go models (all DeepSeek V4 variants) require the workspace **Global**
   regions privacy setting; the gateway returns a clear 400 until you enable it
   in the Console.
-- OpenCode Go is designed for coding-agent traffic; pi's built-in provider sends
-  the required `x-opencode-session` and user agent.
+- OpenCode Go is designed for coding-agent traffic; the gateway needs
+  `x-opencode-session` on every inference request and answers 400
+  `MissingSessionID` without it. pi sends the header only when a caller passes a
+  `sessionId`, so extensions that make a side call with none (pi-memory's
+  background extraction does) get an id generated for them here, and their
+  reply is real rather than an empty one.
 - The Console OAuth server is undocumented and may change. The parser is
   defensive and reports a clear "response was not recognised" error.

@@ -15,10 +15,18 @@
  * current Go list.
  */
 
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { createProvider, type Api, type Model, type Provider } from "@earendil-works/pi-ai";
+import {
+	createProvider,
+	type Api,
+	type Model,
+	type Provider,
+	type ProviderStreams,
+} from "@earendil-works/pi-ai";
 import {
 	anthropicMessagesApi,
+	googleGenerativeAIApi,
 	openAICompletionsApi,
 	openAIResponsesApi,
 } from "@earendil-works/pi-ai/compat";
@@ -51,10 +59,30 @@ const TICK_MS = 30_000;
 const USAGE = "Usage: /usage [refresh]";
 const DISCOVERY_TIMEOUT_MS = 6_000;
 
-const api = {
-	"anthropic-messages": withOpenCodeSessionHeader(anthropicMessagesApi()),
-	"openai-completions": withOpenCodeSessionHeader(openAICompletionsApi()),
-	"openai-responses": withOpenCodeSessionHeader(openAIResponsesApi()),
+/**
+ * Go's gateway rejects a request that carries no `x-opencode-session` with a 400
+ * (`MissingSessionID`), and pi only sets that header when the caller passed a
+ * `sessionId`. Side calls that never do — pi-memory's background extraction is
+ * one — would fail before a token is read, so every request gets an id here:
+ * the caller's when it has one, otherwise a fresh one, which is all the gateway
+ * needs to route it.
+ */
+export function withSessionId(streams: ProviderStreams): ProviderStreams {
+	const ensure = <T extends { sessionId?: string } | undefined>(options: T): NonNullable<T> =>
+		(options?.sessionId ? options : { ...options, sessionId: randomUUID() }) as NonNullable<T>;
+	return {
+		...streams,
+		stream: (model, context, options) => streams.stream(model, context, ensure(options)),
+		streamSimple: (model, context, options) => streams.streamSimple(model, context, ensure(options)),
+	};
+}
+
+/** Every wire API the Go catalog routes to, each one guaranteeing a session id. */
+export const providerApis = {
+	"anthropic-messages": withSessionId(withOpenCodeSessionHeader(anthropicMessagesApi())),
+	"google-generative-ai": withSessionId(withOpenCodeSessionHeader(googleGenerativeAIApi())),
+	"openai-completions": withSessionId(withOpenCodeSessionHeader(openAICompletionsApi())),
+	"openai-responses": withSessionId(withOpenCodeSessionHeader(openAIResponsesApi())),
 };
 
 /** Footer text: `go 5h 62% (1h 12m) · wk 31% · mo 44% (12d 0h)`. */
@@ -100,7 +128,7 @@ export function buildOpenCodeGoProvider(discovered: readonly Model<Api>[] = []):
 			},
 		},
 		models: [...baseline, ...discovered],
-		api,
+		api: providerApis,
 	});
 }
 

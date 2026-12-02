@@ -1,5 +1,12 @@
+import type { Api, Model, Provider, ProviderStreams } from "@earendil-works/pi-ai";
+import { opencodeGoProvider } from "@earendil-works/pi-ai/providers/opencode-go";
 import { describe, expect, it } from "vitest";
-import { buildOpenCodeGoProvider, formatStatusMeters } from "./index.ts";
+import {
+	buildOpenCodeGoProvider,
+	formatStatusMeters,
+	providerApis,
+	withSessionId,
+} from "./index.ts";
 import type { UsageMeter } from "./usage.ts";
 
 const meter = (over: Partial<UsageMeter> & Pick<UsageMeter, "kind" | "short">): UsageMeter => ({
@@ -21,6 +28,56 @@ describe("buildOpenCodeGoProvider", () => {
 		expect(typeof provider.auth.apiKey?.login).toBe("function");
 		expect(provider.auth.oauth).toBeUndefined();
 		expect(provider.getModels().length).toBeGreaterThan(0);
+	});
+
+	it("carries a wire API for every api the Go catalog routes to", () => {
+		const baseline = (opencodeGoProvider() as Provider).getAllModels?.() ?? [];
+		const used = new Set(baseline.map((model) => model.api));
+		// A catalog api with no implementation here fails at dispatch time: the
+		// model is listed in /model and every request to it throws.
+		expect(new Set(Object.keys(providerApis))).toEqual(used);
+	});
+});
+
+describe("withSessionId", () => {
+	type Seen = { sessionId?: string; maxTokens?: number; cacheRetention?: string };
+
+	function recorder(): { seen: Seen[]; streams: ProviderStreams } {
+		const seen: Seen[] = [];
+		const record = (options?: Seen) => {
+			seen.push(options ?? {});
+			return undefined;
+		};
+		const streams = {
+			stream: (_model: unknown, _context: unknown, options?: Seen) => record(options),
+			streamSimple: (_model: unknown, _context: unknown, options?: Seen) => record(options),
+		} as unknown as ProviderStreams;
+		return { seen, streams };
+	}
+
+	// Go answers 400 MissingSessionID without the header, and pi only sends it
+	// when a session id exists, so a caller that passes none must still get one.
+	it("invents a session id when the caller passed none", () => {
+		const { seen, streams } = recorder();
+		withSessionId(streams).streamSimple({} as Model<Api>, {} as never);
+		expect(seen[0]?.sessionId).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+		);
+	});
+
+	it("keeps the session id the caller did pass", () => {
+		const { seen, streams } = recorder();
+		withSessionId(streams).stream({} as Model<Api>, {} as never, { sessionId: "session-1" });
+		expect(seen[0]?.sessionId).toBe("session-1");
+	});
+
+	it("keeps the rest of the caller's options", () => {
+		const { seen, streams } = recorder();
+		withSessionId(streams).streamSimple({} as Model<Api>, {} as never, {
+			maxTokens: 32,
+			cacheRetention: "none",
+		});
+		expect(seen[0]).toMatchObject({ maxTokens: 32, cacheRetention: "none" });
 	});
 });
 
