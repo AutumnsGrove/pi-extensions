@@ -175,6 +175,10 @@ concurrency group and displaces a review in flight, exactly as a push does. The
 fork and draft guards still apply: the run checks out `refs/pull/<n>/merge` from
 this repository and refuses anything else before it touches the tree.
 
+It has to be an **open** pull request. GitHub prunes `refs/pull/<n>/merge` once a
+pull request closes, so a dispatch for a merged one stops in the guard with
+"can only review an open pull request" rather than dying in the checkout.
+
 ### Screenshots in a request
 
 An image pasted into the comment is downloaded and attached to the review as an

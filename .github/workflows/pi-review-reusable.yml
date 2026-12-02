@@ -92,7 +92,7 @@ jobs:
       # PR's tree: no checkout, no cache restore, no install. A mention on a fork
       # PR cannot execute that fork's install scripts or poison the dependency
       # cache that trusted runs restore (#33).
-      - name: Require a same-repo pull request
+      - name: Require an open same-repo pull request
         # `issue_comment` has no `pull_request` payload either, and a dispatch
         # could name any number at all, so both are checked before anything
         # touches a tree.
@@ -106,7 +106,17 @@ jobs:
           # which means `gh` cannot infer the repository from a working tree: it
           # must be named. Without `--repo` this failed with "not a git
           # repository" and every `@pi` mention died here.
-          head=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRepository --jq '.headRepository.nameWithOwner')
+          pr=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRepository,state)
+          # GitHub prunes `refs/pull/<n>/merge` when a pull request closes, so a
+          # dispatch for a merged one has nothing to check out. Without this it
+          # died 20s later in the checkout, and the failure blamed the review
+          # step for crashing.
+          state=$(jq -r '.state' <<< "$pr")
+          if [ "$state" != "OPEN" ]; then
+            echo "::error::pi-review can only review an open pull request; #$PR_NUMBER is $state"
+            exit 1
+          fi
+          head=$(jq -r '.headRepository.nameWithOwner' <<< "$pr")
           if [ "$head" != "${{ github.repository }}" ]; then
             echo "::error::pi-review only reviews pull requests from this repository"
             exit 1

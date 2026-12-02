@@ -90,7 +90,7 @@ describe("the reusable workflow", () => {
 		// Issue #33: the guard needs only `gh pr view`. Running it after the
 		// checkout and the install means a fork's install scripts have already
 		// run and the shared cache has already been written.
-		expect(steps[0]?.name).toBe("Require a same-repo pull request");
+		expect(steps[0]?.name).toBe("Require an open same-repo pull request");
 		// `issue_comment` has no `pull_request` payload either, and a dispatch can
 		// name any number at all, so neither skips the guard.
 		expect(steps[0]?.if).toBe(
@@ -100,10 +100,22 @@ describe("the reusable workflow", () => {
 		// The guard runs before the checkout, so `gh` cannot infer the repository
 		// from a working tree. Omitting `--repo` failed the mention path with
 		// "not a git repository" for every `@pi` comment.
-		expect(steps[0]?.run).toContain('--repo "${{ github.repository }}"');
-		expect(indexOf("Require a same-repo pull request")).toBeLessThan(
+		expect(steps[0]?.run).toContain("--repo \"${{ github.repository }}\"");
+		expect(indexOf("Require an open same-repo pull request")).toBeLessThan(
 			steps.findIndex((candidate) => candidate.uses === "actions/checkout@v7")
 		);
+	});
+
+	it("refuses a closed pull request instead of failing in the checkout", () => {
+		// GitHub prunes `refs/pull/<n>/merge` when a pull request closes. A
+		// dispatch for a merged one therefore had nothing to check out and died
+		// in `actions/checkout`, where the recovery step reported "the review step
+		// produced no artifact; it may have timed out or crashed" — a crash it was
+		// not, and the number was perfectly valid.
+		const run = steps[0]?.run ?? "";
+		expect(run).toContain("--json headRepository,state");
+		expect(run).toContain('if [ "$state" != "OPEN" ]');
+		expect(run).toContain("pi-review can only review an open pull request");
 	});
 
 	it("never puts a secret in the dependency install step", () => {
@@ -121,7 +133,7 @@ describe("the reusable workflow", () => {
 	});
 
 	it("names the repository in every gh call that may run without a checkout", () => {
-		const guardLines = (step("Require a same-repo pull request").run ?? "")
+		const guardLines = (step("Require an open same-repo pull request").run ?? "")
 			.split("\n")
 			.filter((line) => /\bgh pr\b/.test(line));
 		expect(guardLines.length).toBeGreaterThan(0);
