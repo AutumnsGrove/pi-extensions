@@ -106,16 +106,88 @@ describe("the reusable workflow", () => {
 		);
 	});
 
-	it("refuses a closed pull request instead of failing in the checkout", () => {
-		// GitHub prunes `refs/pull/<n>/merge` when a pull request closes. A
-		// dispatch for a merged one therefore had nothing to check out and died
-		// in `actions/checkout`, where the recovery step reported "the review step
-		// produced no artifact; it may have timed out or crashed" — a crash it was
-		// not, and the number was perfectly valid.
-		const run = steps[0]?.run ?? "";
-		expect(run).toContain("--json headRepository,state");
-		expect(run).toContain('if [ "$state" != "OPEN" ]');
-		expect(run).toContain("pi-review can only review an open pull request");
+	// The guard's whole job is what it tells the *rest* of the run, so these run
+	// its script against a stubbed `gh` rather than reading the YAML: a test that
+	// only greps the script stayed green while the conclusion still reported a
+	// crash that never happened.
+	describe("the pull request guard", () => {
+		const guardScript = (): string =>
+			(step("Require an open same-repo pull request").run ?? "").replaceAll(
+				"${{ github.repository }}",
+				PACKAGE_REPO
+			);
+
+		function guard(
+			state: string,
+			headRepo: string,
+			pullRequest = "99"
+		): { status: number; out: string; preflight?: Record<string, unknown> } {
+			const work = mkdtempSync(join(tmpdir(), "pi-review-guard-"));
+			try {
+				const bin = join(work, "bin");
+				mkdirSync(bin);
+				// Answers the one `gh pr view` the guard makes.
+				writeFileSync(join(bin, "gh"), '#!/usr/bin/env bash\nprintf \'%s\\n\' "$STUB_PR"\n', {
+					mode: 0o755,
+				});
+				const runnerTemp = join(work, "runner");
+				mkdirSync(runnerTemp);
+				const env = {
+					...process.env,
+					PATH: `${bin}:${process.env.PATH}`,
+					RUNNER_TEMP: runnerTemp,
+					GH_TOKEN: "unused",
+					PR_NUMBER: pullRequest,
+					STUB_PR: JSON.stringify({ state, headRepository: { nameWithOwner: headRepo } }),
+				};
+				let status = 0;
+				let out = "";
+				try {
+					out = execFileSync("bash", ["-c", guardScript()], { encoding: "utf8", env });
+				} catch (error) {
+					const failure = error as { status?: number; stdout?: string; stderr?: string };
+					status = failure.status ?? 1;
+					out = `${failure.stdout ?? ""}${failure.stderr ?? ""}`;
+				}
+				const preflightPath = join(runnerTemp, "pi-review", "preflight.json");
+				return {
+					status,
+					out,
+					preflight: existsSync(preflightPath)
+						? (JSON.parse(readFileSync(preflightPath, "utf8")) as Record<string, unknown>)
+						: undefined,
+				};
+			} finally {
+				rmSync(work, { recursive: true, force: true });
+			}
+		}
+
+		it("lets an open pull request from this repository through", () => {
+			const result = guard("OPEN", PACKAGE_REPO);
+			expect(result.status).toBe(0);
+			expect(result.out.trim()).toBe("");
+			expect(result.preflight).toBeUndefined();
+		});
+
+		it("refuses a merged pull request and leaves the reason the conclusion reads", () => {
+			// GitHub prunes `refs/pull/<n>/merge` when a pull request closes. A
+			// dispatch for a merged one had nothing to check out and died inside
+			// `actions/checkout`, which the recovery step reported as "the review step
+			// produced no artifact; it may have timed out or crashed" — and posted
+			// that on the pull request.
+			const result = guard("MERGED", PACKAGE_REPO);
+			expect(result.status).not.toBe(0);
+			expect(result.out).toContain("can only review an open pull request; #99 is MERGED");
+			expect(result.preflight).toMatchObject({ skip: true, outcome: "failure", kind: "not-open" });
+			expect(String(result.preflight?.reason)).toContain("#99 is MERGED");
+		});
+
+		it("refuses a fork with the same marker", () => {
+			const result = guard("OPEN", "someone/else");
+			expect(result.status).not.toBe(0);
+			expect(result.preflight).toMatchObject({ skip: true, outcome: "failure", kind: "fork" });
+			expect(result.out).toContain("someone/else");
+		});
 	});
 
 	it("never puts a secret in the dependency install step", () => {
