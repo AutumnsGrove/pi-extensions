@@ -21,6 +21,7 @@ interface Workflow {
 	on: {
 		pull_request?: unknown;
 		push?: { branches?: string[] };
+		workflow_dispatch?: unknown;
 	};
 	permissions?: Record<string, string>;
 	jobs: { check: { "runs-on": string; "timeout-minutes"?: number; steps: Step[] } };
@@ -36,6 +37,9 @@ describe("the ci workflow", () => {
 	it("gates pull requests and main, read-only", () => {
 		expect(workflow.on.pull_request).toBeDefined();
 		expect(workflow.on.push?.branches).toEqual(["main"]);
+		// GitHub can drop event deliveries for hours; without a dispatch there is
+		// no way to run the gate by hand on a branch that already has a PR.
+		expect(workflow.on.workflow_dispatch).not.toBeUndefined();
 		// A typecheck and a test suite need nothing else, and a fork's pull
 		// request runs this workflow too.
 		expect(workflow.permissions).toEqual({ contents: "read" });
