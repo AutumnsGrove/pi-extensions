@@ -158,6 +158,23 @@ The mention path only runs when:
 The workflow listens to `issue_comment` for this (default on); set
 `triggers.mention: false` to disable it. Auto-reviews on push are unchanged.
 
+### Asking when no event arrived
+
+GitHub sometimes drops event deliveries altogether: in December 2026 this
+repository got none at all for two days, so a pull request sat with no checks
+and a `@pi` comment started nothing. Both the review and the `ci` gate can be
+dispatched by hand for that case:
+
+```bash
+gh workflow run pi-review.yml --ref <branch> -f pull-request-number=<n>
+gh workflow run ci.yml --ref <branch>
+```
+
+A dispatch reviews the pull request it names, so it joins that pull request's
+concurrency group and displaces a review in flight, exactly as a push does. The
+fork and draft guards still apply: the run checks out `refs/pull/<n>/merge` from
+this repository and refuses anything else before it touches the tree.
+
 ### Screenshots in a request
 
 An image pasted into the comment is downloaded and attached to the review as an
@@ -495,7 +512,10 @@ the summary links the pages to uninstall it and delete it.
 thirty lines:
 
 - the `pull_request` trigger with the configured types and path filter, plus
-  `issue_comment` when the `@pi` mention is on;
+  `issue_comment` when the `@pi` mention is on, and `workflow_dispatch` with a
+  required `pull-request-number` input for the times GitHub delivers no event at
+  all (the caller passes it to the reusable job, which reads the input first and
+  the event second);
 - the concurrency group, which is the pull request number *only for runs that
   will review*. The group expression repeats the job `if:` and falls back to
   `github.run_id` otherwise, because GitHub evaluates `concurrency` when the run

@@ -78,12 +78,24 @@ describe("the reusable workflow", () => {
 		expect(String(workflow.jobs.review["timeout-minutes"])).toContain("inputs.job-timeout-minutes");
 	});
 
+	it("declares the pull request number a manual dispatch has to supply", () => {
+		// `workflow_dispatch` carries no `pull_request` payload, so the number
+		// travels as an input. Empty by default, which is what every caller that
+		// predates this sends, and what every automatic trigger leaves it as.
+		expect(workflow.on.workflow_call.inputs["pull-request-number"]?.default).toBe("");
+		expect(workflow.on.workflow_call.inputs["pull-request-number"]?.type).toBe("string");
+	});
+
 	it("checks the same-repo guard first, before anything touches the PR tree", () => {
 		// Issue #33: the guard needs only `gh pr view`. Running it after the
 		// checkout and the install means a fork's install scripts have already
 		// run and the shared cache has already been written.
 		expect(steps[0]?.name).toBe("Require a same-repo pull request");
-		expect(steps[0]?.if).toBe("github.event_name == 'issue_comment'");
+		// `issue_comment` has no `pull_request` payload either, and a dispatch can
+		// name any number at all, so neither skips the guard.
+		expect(steps[0]?.if).toBe(
+			"github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch'"
+		);
 		expect(steps[0]?.run).toContain("gh pr view");
 		// The guard runs before the checkout, so `gh` cannot infer the repository
 		// from a working tree. Omitting `--repo` failed the mention path with
@@ -169,7 +181,7 @@ describe("the reusable workflow", () => {
 	it("checks the PR out and fetches the extension at the commit that defined the job", () => {
 		const checkout = steps.find((candidate) => candidate.uses === "actions/checkout@v7");
 		expect(checkout?.with?.ref).toBe(
-			"refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/merge"
+			"refs/pull/${{ inputs['pull-request-number'] || github.event.pull_request.number || github.event.issue.number }}/merge"
 		);
 		expect(checkout?.with?.["fetch-depth"]).toBe(0);
 		// `job.workflow_sha` is the commit of the called workflow file. Step-level
