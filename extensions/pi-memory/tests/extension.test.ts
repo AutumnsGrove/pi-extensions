@@ -7,6 +7,7 @@ import {
 	createMemoryExtension,
 	flushMemoryWork,
 	INDEX_POINTER_TYPE,
+	replyFailure,
 	SAVE_NOTICE_TYPE,
 } from "../extension.ts";
 import { RECALL_CUSTOM_TYPE } from "../recall.ts";
@@ -56,6 +57,7 @@ interface Harness {
 	handlers: Map<string, Array<(event: any, ctx: any) => unknown>>;
 	sent: Array<{ message: any; options?: any }>;
 	prompts: string[];
+	completeOptions: any[];
 	ctx: any;
 	store: MemoryStore;
 	sessionId: string;
@@ -66,6 +68,7 @@ interface HarnessOptions {
 	cwd?: string;
 	storeDir?: string;
 	reply?: () => string;
+	completeError?: string;
 	entries?: any[];
 	header?: { parentSession?: string } | null;
 	hasUI?: boolean;
@@ -106,6 +109,7 @@ function setup(options: HarnessOptions = {}): Harness {
 	const sessionDir = options.sessionDir ?? tmp();
 	const notifications: string[] = [];
 	const statuses: Array<string | undefined> = [];
+	const completeOptions: any[] = [];
 	const reply = options.reply ?? (() => '{"memories":[]}');
 	const model = { provider: "test", id: "model", contextWindow: 100_000 };
 	const ctx = {
@@ -127,10 +131,19 @@ function setup(options: HarnessOptions = {}): Harness {
 			getEntries: () => options.entries ?? [],
 		},
 		modelRegistry: {
-			complete: async (_model: any, context: any) => {
+			complete: async (_model: any, context: any, requestOptions?: any) => {
 				prompts.push(context.messages?.[0]?.content ?? "");
+				completeOptions.push(requestOptions);
 				if (options.completeDelayMs) {
 					await new Promise((resolve) => setTimeout(resolve, options.completeDelayMs));
+				}
+				if (options.completeError) {
+					return {
+						content: [],
+						stopReason: "error",
+						errorMessage: options.completeError,
+						usage: { cost: { total: 0 } },
+					};
 				}
 				const text = reply();
 				return {
@@ -148,6 +161,7 @@ function setup(options: HarnessOptions = {}): Harness {
 		},
 		notifications,
 		statuses,
+		completeOptions,
 	} as any;
 
 	createMemoryExtension(pi);
@@ -158,6 +172,7 @@ function setup(options: HarnessOptions = {}): Harness {
 		handlers,
 		sent,
 		prompts,
+		completeOptions,
 		ctx,
 		store: currentStore(storeDir),
 		sessionId,
@@ -339,6 +354,31 @@ describe("tools", () => {
 	});
 });
 
+describe("replyFailure", () => {
+	it("reports what the provider said, not a parse error", () => {
+		expect(
+			replyFailure({
+				stopReason: "error",
+				errorMessage: '400: {"type":"MissingSessionID"}',
+			})
+		).toBe('400: {"type":"MissingSessionID"}');
+	});
+
+	it("says so when the provider gave no message", () => {
+		expect(replyFailure({ stopReason: "error", errorMessage: "  " })).toBe(
+			"the provider returned an error with no message"
+		);
+	});
+
+	it("names an abort rather than an empty answer", () => {
+		expect(replyFailure({ stopReason: "aborted" })).toBe("the request was aborted or timed out");
+	});
+
+	it("passes a real answer through", () => {
+		expect(replyFailure({ stopReason: "stop" })).toBeUndefined();
+	});
+});
+
 describe("extraction", () => {
 	const entries = [
 		{
@@ -379,6 +419,29 @@ describe("extraction", () => {
 		const saved = h.store.readState();
 		expect(saved.sessions[h.sessionId]?.cursor).toBe("b");
 		expect(saved.lastExtractCount).toBe(1);
+	});
+
+	it("gives its side call a session id, which some providers require", async () => {
+		const h = setup({ entries, config: { extraction: { every: 1, minMessages: 1 } } });
+		await emit(h, "agent_settled", { aborted: false });
+		await flushMemoryWork();
+		expect(typeof h.completeOptions[0]?.sessionId).toBe("string");
+		expect(h.completeOptions[0]?.sessionId).not.toBe("");
+	});
+
+	it("records the provider's error instead of blaming the model for no JSON", async () => {
+		const h = setup({
+			entries,
+			config: { extraction: { every: 1, minMessages: 1 } },
+			completeError: '400: {"type":"MissingSessionID"}',
+		});
+		await emit(h, "agent_settled", { aborted: false });
+		await flushMemoryWork();
+		const saved = h.store.readState();
+		expect(saved.lastError).toContain("MissingSessionID");
+		expect(saved.lastError).not.toContain("JSON object");
+		expect(h.store.files()).toHaveLength(0);
+		expect(saved.sessions[h.sessionId]?.cursor).toBeUndefined();
 	});
 
 	it("returns from agent_settled without waiting for the model", async () => {

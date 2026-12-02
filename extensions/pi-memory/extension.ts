@@ -19,6 +19,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { uuidv7 } from "@earendil-works/pi-ai";
 import type {
 	ExtensionAPI,
 	ExtensionCommandContext,
@@ -599,6 +600,25 @@ interface ModelReply {
 	cost: number;
 }
 
+/**
+ * Why a reply carried no answer, when the provider said so.
+ *
+ * A rejected request comes back as an assistant message with empty content and
+ * `stopReason: "error"`, so reading only the text reports "the model did not
+ * return a JSON object" and buries the real cause — a missing header, an auth
+ * failure — behind a parse error.
+ */
+export function replyFailure(response: {
+	stopReason?: string;
+	errorMessage?: string;
+}): string | undefined {
+	if (response.stopReason === "error") {
+		return response.errorMessage?.trim() || "the provider returned an error with no message";
+	}
+	if (response.stopReason === "aborted") return "the request was aborted or timed out";
+	return undefined;
+}
+
 async function callModel(
 	ctx: ExtensionContext,
 	model: AnyModel,
@@ -614,8 +634,18 @@ async function callModel(
 			{
 				messages: [{ role: "user", content: prompt, timestamp: Date.now() }],
 			},
-			{ maxTokens, signal: controller.signal, cacheRetention: "none" }
+			{
+				maxTokens,
+				signal: controller.signal,
+				cacheRetention: "none",
+				// A request with no session id is unroutable on providers that key on
+				// one — OpenCode Go answers 400 `MissingSessionID` — so this call gets
+				// an id of its own even though it belongs to no conversation.
+				sessionId: uuidv7(),
+			}
 		);
+		const failure = replyFailure(response);
+		if (failure) throw new Error(failure);
 		const text = response.content
 			.filter((block): block is { type: "text"; text: string } => block.type === "text")
 			.map((block) => block.text)
