@@ -10,6 +10,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Nothing else here can start a run by hand. When GitHub dropped this
+  # repository's `pull_request` deliveries for two days (December 2026), a pull
+  # request sat with no checks and no way to ask for one; this is that way.
+  workflow_dispatch:
 
 permissions:
   contents: read

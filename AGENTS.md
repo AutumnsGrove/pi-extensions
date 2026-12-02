@@ -20,6 +20,7 @@ Read the `review / review` row and act on the state it reports:
 | skipped                                          | A draft, or a branch that is not in this repository. A draft can be marked ready; a fork is never reviewed.      |
 | a review for this head                           | Push **once**, with every finding from it. One push per finding restarts the cycle and pays for the read again.  |
 | failed, or cancelled by a push that was not yours | It will not post for this head. Say so on the thread, then push.                                               |
+| no row at all, and `gh run list --branch <branch>` is empty | GitHub never delivered the event; nothing is queued and waiting will not help. Dispatch it by hand: `gh workflow run pi-review.yml --ref <branch> -f pull-request-number=<n>`. `ci.yml` takes `gh workflow run ci.yml --ref <branch>`. |
 | still pending, and it has no start time | The run is queued for a runner, not late. GitHub enforces the 33-minute job timeout itself, so a job that is *running* cannot sit past it — it ends cancelled or failed, which is the row above. A run with no start (`gh run view <id> --json status,startedAt`) is waiting and will start, so wait. |
 
 A green `review / review` tick means a review was posted — the job exits non-zero when it cannot post — so

@@ -20,6 +20,7 @@ interface Caller {
 	on: {
 		pull_request: { types: string[]; paths?: string[] };
 		issue_comment?: { types: string[] };
+		workflow_dispatch?: { inputs: Record<string, { description: string; required: boolean; type: string }> };
 	};
 	concurrency: { group: string; "cancel-in-progress": boolean };
 	permissions: Record<string, string>;
@@ -64,6 +65,9 @@ describe("renderWorkflow", () => {
 		const workflow = render();
 		expect(workflow.jobs.review.with).toEqual({
 			"settings-path": ".github/pi-review.json",
+			// Empty for every automatic trigger; the reusable workflow reads the
+			// event itself when this is blank.
+			"pull-request-number": "${{ github.event.inputs['pull-request-number'] || '' }}",
 			"review-timeout-minutes": 20,
 			"job-timeout-minutes": 25,
 			"install-dependencies": false,
@@ -99,7 +103,7 @@ describe("renderWorkflow", () => {
 		const workflow = render();
 		expect(workflow.concurrency.group).toContain(`((${workflow.jobs.review.if}))`);
 		expect(workflow.concurrency.group).toContain(
-			"format('pi-review-{0}', github.event.pull_request.number || github.event.issue.number)"
+			"format('pi-review-{0}', github.event.inputs['pull-request-number'] || github.event.pull_request.number || github.event.issue.number)"
 		);
 		expect(workflow.concurrency.group).toContain("format('pi-review-ignored-{0}', github.run_id)");
 		expect(workflow.concurrency.group.match(/\$\{\{/g)).toHaveLength(1);
@@ -127,6 +131,34 @@ describe("renderWorkflow", () => {
 		expect(render().jobs.review.if).toContain(
 			"github.event.pull_request.head.repo.full_name == github.repository"
 		);
+	});
+
+	it("can be dispatched by hand for a pull request whose events never arrived", () => {
+		// GitHub dropped every delivery to this repository for two days, and a
+		// review that cannot be asked for by hand cannot be recovered from while
+		// the outage lasts.
+		const workflow = render();
+		expect(workflow.on.workflow_dispatch?.inputs["pull-request-number"]).toEqual({
+			description: "Pull request to review.",
+			required: true,
+			type: "string",
+		});
+		expect(workflow.jobs.review.if).toContain("github.event_name == 'workflow_dispatch'");
+		// A dispatch has no `pull_request` payload, so its number comes from the
+		// input; the automatic triggers still read the event.
+		expect(workflow.jobs.review.if).toContain("github.event.inputs['pull-request-number'] != ''");
+		// A dispatch is a review of one pull request, so it joins that pull
+		// request's group rather than a per-run one: it must displace a review in
+		// flight, not run beside it.
+		expect(workflow.concurrency.group).toContain(
+			"github.event.inputs['pull-request-number'] || github.event.pull_request.number"
+		);
+	});
+
+	it("offers the manual trigger whatever the mention setting says", () => {
+		const workflow = render({ triggers: { ...settings().triggers, mention: false } });
+		expect(workflow.on.workflow_dispatch).toBeDefined();
+		expect(workflow.jobs.review.if).toContain("workflow_dispatch");
 	});
 
 	it("adds skip conditions for drafts and bots", () => {

@@ -24,7 +24,8 @@ export const REUSABLE_REF = "main";
 export const EXTENSION_NAME = "pi-review";
 
 /** The pull request a run is about, whichever event started it. */
-const PR_NUMBER = "github.event.pull_request.number || github.event.issue.number";
+const PR_NUMBER =
+	"github.event.inputs['pull-request-number'] || github.event.pull_request.number || github.event.issue.number";
 
 /** Time reserved for the dependency install step inside the reusable job. */
 export const INSTALL_BUDGET_MINUTES = 8;
@@ -62,7 +63,14 @@ export function reviewCondition(settings: ReviewSettings): string {
 		.filter((part): part is string => part !== undefined)
 		.join(" && ");
 
-	const conditions = [`(${pullRequest})`];
+	// A dispatch names its pull request, so the draft, fork and path tests that
+	// guard the automatic triggers do not apply to it: a person with write
+	// access asked for this review, and a fork pull request cannot be dispatched
+	// from here at all because the checkout is this repository's.
+	const conditions = [
+		`(github.event_name == 'workflow_dispatch' && github.event.inputs['pull-request-number'] != '')`,
+		`(${pullRequest})`,
+	];
 	if (settings.triggers.mention) {
 		conditions.push(
 			`(github.event_name == 'issue_comment' && github.event.issue.pull_request != null && contains(github.event.comment.body, '@pi') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) && github.event.comment.user.type != 'Bot')`
@@ -95,6 +103,10 @@ function withLines(settings: ReviewSettings): string[] {
 	const lines = [
 		"    with:",
 		`      settings-path: ${quote(".github/pi-review.json")}`,
+		// Empty for every event but a dispatch, and the reusable workflow falls
+		// back to the event itself, so a called job cannot disagree with the
+		// pull request the caller was started for.
+		"      pull-request-number: ${{ github.event.inputs['pull-request-number'] || '' }}",
 		`      review-timeout-minutes: ${settings.timeoutMinutes}`,
 		`      job-timeout-minutes: ${settings.timeoutMinutes + 5 + (verifyDeps ? INSTALL_BUDGET_MINUTES : 0)}`,
 		`      install-dependencies: ${verifyDeps}`,
@@ -137,6 +149,16 @@ export function renderWorkflow(settings: ReviewSettings): string {
 		`    types: [${trigger}]`,
 		...paths,
 		...(settings.triggers.mention ? ["  issue_comment:", "    types: [created]"] : []),
+		// The manual route. Events go missing (GitHub dropped every delivery to
+		// this repository for a day in December 2026, pull requests and comments
+		// alike), and a review that cannot be asked for by hand cannot be
+		// recovered from while the outage lasts.
+		"  workflow_dispatch:",
+		"    inputs:",
+		"      pull-request-number:",
+		"        description: Pull request to review.",
+		"        required: true",
+		"        type: string",
 		"",
 		"concurrency:",
 		"  group: >-",
