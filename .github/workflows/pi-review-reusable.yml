@@ -92,7 +92,7 @@ jobs:
       # PR's tree: no checkout, no cache restore, no install. A mention on a fork
       # PR cannot execute that fork's install scripts or poison the dependency
       # cache that trusted runs restore (#33).
-      - name: Require a same-repo pull request
+      - name: Require an open same-repo pull request
         # `issue_comment` has no `pull_request` payload either, and a dispatch
         # could name any number at all, so both are checked before anything
         # touches a tree.
@@ -106,10 +106,34 @@ jobs:
           # which means `gh` cannot infer the repository from a working tree: it
           # must be named. Without `--repo` this failed with "not a git
           # repository" and every `@pi` mention died here.
-          head=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRepository --jq '.headRepository.nameWithOwner')
-          if [ "$head" != "${{ github.repository }}" ]; then
-            echo "::error::pi-review only reviews pull requests from this repository"
+          pr=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRepository,state)
+          state=$(jq -r '.state' <<< "$pr")
+          head=$(jq -r '.headRepository.nameWithOwner' <<< "$pr")
+
+          # A guard that only prints and exits leaves the run to explain itself as
+          # "the review step produced no artifact; it may have timed out or
+          # crashed" — `Conclude the review` runs with `always()` and cannot see
+          # this step. Record the decision in the pre-flight file that step knows
+          # how to read, so the conclusion, the step summary and the comment on
+          # the pull request all carry this reason instead of a crash that never
+          # happened.
+          refuse() {
+            mkdir -p "$RUNNER_TEMP/pi-review"
+            jq -n --arg kind "$1" --arg reason "$2" \
+              '{skip: true, outcome: "failure", kind: $kind, reason: $reason}' \
+              > "$RUNNER_TEMP/pi-review/preflight.json"
+            echo "::error::$2"
             exit 1
+          }
+
+          # GitHub prunes `refs/pull/<n>/merge` when a pull request closes, so a
+          # dispatch (or a late mention) for a merged one has nothing to check
+          # out and used to die inside `actions/checkout`.
+          if [ "$state" != "OPEN" ]; then
+            refuse not-open "pi-review can only review an open pull request; #$PR_NUMBER is $state"
+          fi
+          if [ "$head" != "${{ github.repository }}" ]; then
+            refuse fork "pi-review only reviews pull requests from this repository; #$PR_NUMBER is from $head"
           fi
 
       - uses: actions/checkout@v7
