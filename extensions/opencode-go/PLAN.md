@@ -63,6 +63,12 @@ flow above. The registered model list is the built-in catalog plus a live
 overlay from `GET /zen/go/v1/models` (models.dev-enriched, cached 12h in
 `~/.pi/agent/opencode-go-models.json`), so `/model` tracks the current Go list.
 
+The provider also registers `classifiers: { "typesafe-system-one": … }`.
+Replacing pi's built-in `opencode-go` provider would otherwise drop the
+`jev-1.14`, `gemini-decision-1`, and `gpt-6-luna-decision` decision models, and
+`pi-attention` / `permissions` rely on the first one as their subscription-backed
+primary.
+
 ### UI
 
 - `/usage` — overlay with three used-vs-limit bars (`$` + `%` + reset

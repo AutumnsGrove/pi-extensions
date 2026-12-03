@@ -83,6 +83,7 @@ Under `attention` in `~/.pi/agent/settings.json` and `.pi/settings.json`:
   "attention": {
     "enabled": true,
     "models": [
+      "opencode-go/jev-1.14",
       "openrouter/typesafe/jev-1.14",
       "openrouter/microsoft/microsoft-decision-1.1"
     ],
@@ -97,7 +98,7 @@ Under `attention` in `~/.pi/agent/settings.json` and `.pi/settings.json`:
 | Key | Default | What it does |
 | --- | --- | --- |
 | `enabled` | `true` | Off means no decisions and no events at all. |
-| `models` | Jev 1.14, then Microsoft Decision 1.1 | Ordered cascade. Empty means rules only. |
+| `models` | Go Jev 1.14, then OpenRouter Jev 1.14, then Microsoft Decision 1.1 | Ordered cascade. Empty means rules only. |
 | `timeoutSeconds` | `2.5` | Per model, before falling through. |
 | `needsYouAt` | `0.5` | Probability at or above which a turn needs you, and at or above which a confident `reported` outcome may stay quiet. |
 | `nothingToDoAt` | `0.85` | Probability "nothing to do" needs before a turn may be silent. |
@@ -108,10 +109,17 @@ without anyone watching this extension's answers. A pinned id that the provider
 retires is treated as an error and falls through the cascade; a spec that does
 not resolve is an error too, not an excuse to use a different model.
 
+The first entry is the **OpenCode Go subscription**, so the common case is
+billed to the plan rather than per call. An exhausted plan, a signed-out Go
+provider, or a missing key is a fast error stop, and the cascade moves on to the
+OpenRouter models. Those are paid per call, so they are the fallback rather than
+the default.
+
 The cascade goes through pi's classifier registry (`ctx.modelRegistry.classify`)
-and the OpenRouter key in `~/.pi/agent/auth.json`. No separate client, no API
-key of its own. A call costs about $0.00002 and takes about a second, and only
-runs for wakes the rules could not settle.
+and whichever key each provider has in `~/.pi/agent/auth.json`. No separate
+client, no API key of its own. A call costs about $0.00002 on OpenRouter (and
+nothing beyond the plan on Go) and takes about a second, and only runs for wakes
+the rules could not settle.
 
 ## Verdict log
 
