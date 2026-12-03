@@ -52,6 +52,10 @@ describe("buildOpenCodeGoProvider", () => {
 			(model) => model.type === "classifier" && model.id === "jev-1.14",
 		);
 		expect(jev).toMatchObject({ provider: "opencode-go", api: "typesafe-system-one" });
+		// `createProvider` only exposes `classify` when the classifier map has an
+		// entry, so this fails if `classifiers: providerClassifiers` is dropped —
+		// the exact shape of "listed in the catalog, unusable at dispatch".
+		expect(typeof provider.classify).toBe("function");
 	});
 });
 
