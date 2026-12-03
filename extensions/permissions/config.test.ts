@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, normalizePermissionsConfig, readPermissionsConfig } from "./config.ts";
+import {
+	DEFAULT_CONFIG,
+	describeConfig,
+	normalizePermissionsConfig,
+	readPermissionsConfig,
+	reviewerModels,
+} from "./config.ts";
 
 describe("readPermissionsConfig", () => {
 	it("reads the permissions key", () => {
@@ -45,6 +51,44 @@ describe("normalizePermissionsConfig", () => {
 		expect(config.allow).toEqual([]);
 		expect(config.ask).toEqual([]);
 		expect(config.deny).toEqual([]);
+	});
+
+	it("pins the Go-first cascade by default", () => {
+		const { config } = normalizePermissionsConfig(undefined);
+		expect(reviewerModels(config.reviewer)).toEqual([
+			"opencode-go/jev-1.14",
+			"openrouter/~typesafe/jev-latest",
+		]);
+	});
+
+	it("accepts an ordered classifier cascade", () => {
+		const { config, warnings } = normalizePermissionsConfig({
+			reviewer: { models: ["opencode-go/jev-1.14", 7, " openrouter/~typesafe/jev-latest "] },
+		});
+		expect(warnings).toHaveLength(1);
+		expect(reviewerModels(config.reviewer)).toEqual([
+			"opencode-go/jev-1.14",
+			"openrouter/~typesafe/jev-latest",
+		]);
+	});
+
+	it("treats a single model as a one-entry cascade", () => {
+		const { config } = normalizePermissionsConfig({
+			reviewer: { model: "openrouter/~typesafe/jev-latest" },
+		});
+		expect(reviewerModels(config.reviewer)).toEqual(["openrouter/~typesafe/jev-latest"]);
+	});
+
+	it("lets an explicit list win over the shorthand", () => {
+		const { config } = normalizePermissionsConfig({
+			reviewer: { model: "openrouter/legacy", models: ["opencode-go/jev-1.14"] },
+		});
+		expect(reviewerModels(config.reviewer)).toEqual(["opencode-go/jev-1.14"]);
+	});
+
+	it("shows the whole cascade in the status output", () => {
+		const lines = describeConfig(normalizePermissionsConfig(undefined).config).join("\n");
+		expect(lines).toContain("opencode-go/jev-1.14 → openrouter/~typesafe/jev-latest");
 	});
 
 	it("normalizes reviewer settings and clamps thresholds", () => {

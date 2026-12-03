@@ -5,7 +5,7 @@ import { createReviewer } from "./verdict/index.ts";
 import { interpretJev, jevQuestions, resolveClassifier } from "./verdict/jev.ts";
 import { parseLlmVerdict, resolveChatModel } from "./verdict/llm.ts";
 
-const model = { provider: "openrouter", id: "typesafe/jev-1.14" } as never;
+const model = "openrouter/typesafe/jev-1.14";
 
 const config: ReviewerConfig = {
 	provider: "jev",
@@ -141,6 +141,98 @@ function fakeCtx(options: {
 		},
 	} as unknown as ExtensionContext;
 }
+
+const cascadeConfig: ReviewerConfig = {
+	...config,
+	models: ["opencode-go/jev-1.14", "openrouter/typesafe/jev-1.14"],
+	fallbackToLlm: false,
+};
+
+function cascadeCtx(handlers: Record<string, () => Promise<unknown>>): ExtensionContext {
+	const classifiers: Record<string, { provider: string; id: string; type: string }> = {
+		"opencode-go/jev-1.14": { provider: "opencode-go", id: "jev-1.14", type: "classifier" },
+		"openrouter/typesafe/jev-1.14": {
+			provider: "openrouter",
+			id: "typesafe/jev-1.14",
+			type: "classifier",
+		},
+	};
+	const ctx = fakeCtx() as unknown as { modelRegistry: Record<string, unknown> };
+	ctx.modelRegistry.findOfType = (_type: string, provider: string, id: string) =>
+		Object.values(classifiers).find(
+			(model) => model.provider === provider && model.id === id,
+		);
+	ctx.modelRegistry.classify = (model: { provider: string; id: string }) =>
+		handlers[`${model.provider}/${model.id}`]?.() ??
+		Promise.resolve({
+			stopReason: "stop",
+			answers: safeAnswers,
+			provider: model.provider,
+			model: model.id,
+		});
+	return ctx as unknown as ExtensionContext;
+}
+
+const stopped = (message: string) => async () => ({
+	stopReason: "error",
+	errorMessage: message,
+	answers: {},
+});
+
+describe("jev cascade", () => {
+	it("uses the subscription model first", async () => {
+		const reviewer = createReviewer(cascadeCtx({}), cascadeConfig)!;
+		const verdict = await reviewer.review(state);
+		expect(verdict).toMatchObject({
+			provider: "jev",
+			decision: "allow",
+			model: "opencode-go/jev-1.14",
+		});
+	});
+
+	it("falls through an exhausted plan to the next model", async () => {
+		const reviewer = createReviewer(
+			cascadeCtx({ "opencode-go/jev-1.14": stopped("402 payment required") }),
+			cascadeConfig,
+		)!;
+		const verdict = await reviewer.review(state);
+		expect(verdict).toMatchObject({
+			provider: "jev",
+			decision: "allow",
+			model: "openrouter/typesafe/jev-1.14",
+		});
+		expect(verdict.error).toBeUndefined();
+	});
+
+	it("falls through an unusable answer, not just a refused request", async () => {
+		const reviewer = createReviewer(
+			cascadeCtx({
+				"opencode-go/jev-1.14": async () => ({
+					stopReason: "stop",
+					answers: { ...safeAnswers, risk: undefined },
+				}),
+			}),
+			cascadeConfig,
+		)!;
+		const verdict = await reviewer.review(state);
+		expect(verdict.model).toBe("openrouter/typesafe/jev-1.14");
+		expect(verdict.decision).toBe("allow");
+	});
+
+	it("reports every failed attempt when the whole cascade is out", async () => {
+		const reviewer = createReviewer(
+			cascadeCtx({
+				"opencode-go/jev-1.14": stopped("402 payment required"),
+				"openrouter/typesafe/jev-1.14": stopped("no key"),
+			}),
+			cascadeConfig,
+		)!;
+		const verdict = await reviewer.review(state);
+		expect(verdict.decision).toBe("deny");
+		expect(verdict.reasons.join(" ")).toContain("402 payment required");
+		expect(verdict.reasons.join(" ")).toContain("no key");
+	});
+});
 
 describe("createReviewer", () => {
 	it("returns undefined when the reviewer is off", () => {
