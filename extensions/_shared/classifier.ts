@@ -113,6 +113,48 @@ export interface DecideFailure {
 
 export type DecideResult = DecideSuccess | DecideFailure;
 
+/** One attempt at one model, with every failure mode flattened to a line. */
+export type ClassifierAttempt =
+	| { ok: true; model: string; answers: Record<string, ClassifierAnswer> }
+	| { ok: false; label: string; error: string };
+
+/**
+ * Ask one decision model. Resolves a pinned spec exactly, or the default
+ * classifier when no spec is given, and reports every failure as data rather
+ * than throwing.
+ */
+export async function askClassifier(
+	ctx: ExtensionContext,
+	spec: string | undefined,
+	request: DecideRequest,
+	options: { timeoutMs: number; signal?: AbortSignal } = { timeoutMs: 2_500 },
+): Promise<ClassifierAttempt> {
+	const model = spec ? findClassifier(ctx, spec) : defaultClassifier(ctx);
+	const label = spec ?? "default classifier";
+	if (!model) return { ok: false, label, error: "no such classifier" };
+	const id = `${model.provider}/${model.id}`;
+	if (!ctx.modelRegistry.hasConfiguredAuth(model as unknown as Model<Api>)) {
+		return { ok: false, label: id, error: "no authentication" };
+	}
+	try {
+		const result = await withTimeout(
+			ctx.modelRegistry.classify(model, request),
+			options.timeoutMs,
+			`${id} decision`,
+		);
+		if (result.stopReason !== "stop") {
+			return {
+				ok: false,
+				label: id,
+				error: result.errorMessage ?? `stopped (${result.stopReason})`,
+			};
+		}
+		return { ok: true, model: id, answers: result.answers };
+	} catch (error) {
+		return { ok: false, label: id, error: (error as Error).message };
+	}
+}
+
 /**
  * Ask the first available model in `specs` and fall through on failure.
  *
@@ -136,36 +178,16 @@ export async function decide(
 			errors.push("aborted");
 			break;
 		}
-		const model = spec ? findClassifier(ctx, spec) : defaultClassifier(ctx);
-		const label = spec ?? "default classifier";
-		if (!model) {
-			errors.push(`${label}: no such classifier`);
-			continue;
-		}
-		const id = `${model.provider}/${model.id}`;
-		if (!ctx.modelRegistry.hasConfiguredAuth(model as unknown as Model<Api>)) {
-			errors.push(`${id}: no authentication`);
-			continue;
-		}
-		try {
-			const result = await withTimeout(
-				ctx.modelRegistry.classify(model, request),
-				options.timeoutMs,
-				`${id} decision`,
-			);
-			if (result.stopReason !== "stop") {
-				errors.push(`${id}: ${result.errorMessage ?? `stopped (${result.stopReason})`}`);
-				continue;
-			}
+		const attempt = await askClassifier(ctx, spec, request, options);
+		if (attempt.ok) {
 			return {
 				ok: true,
-				model: id,
-				answers: result.answers,
+				model: attempt.model,
+				answers: attempt.answers,
 				durationMs: Date.now() - started,
 			};
-		} catch (error) {
-			errors.push(`${id}: ${(error as Error).message}`);
 		}
+		errors.push(`${attempt.label}: ${attempt.error}`);
 	}
 
 	return { ok: false, errors, durationMs: Date.now() - started };

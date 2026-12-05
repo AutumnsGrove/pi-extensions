@@ -25,7 +25,13 @@ export interface RuleEntry {
 
 export interface ReviewerConfig {
 	provider: ReviewerKind;
-	/** `provider/model`, e.g. `openrouter/~typesafe/jev-latest`. */
+	/**
+	 * Ordered classifier cascade. The first model that answers wins; a missing
+	 * id, missing auth, an error, a timeout, or an unusable answer falls through
+	 * to the next. Empty means "any available classifier".
+	 */
+	models?: string[];
+	/** Single-model shorthand for `models`. */
 	model?: string;
 	/** Chat model used when the classifier is unavailable. */
 	fallbackModel?: string;

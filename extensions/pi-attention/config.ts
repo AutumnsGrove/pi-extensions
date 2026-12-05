@@ -9,6 +9,9 @@
 import type { AttentionConfig } from "./types.ts";
 
 export const DEFAULT_MODELS = [
+	// The subscription first; its decision models are billed to the Go plan and
+	// its refusal (plan exhausted, signed out) is a fast fall-through.
+	"opencode-go/jev-1.14",
 	"openrouter/typesafe/jev-1.14",
 	"openrouter/microsoft/microsoft-decision-1.1",
 ];

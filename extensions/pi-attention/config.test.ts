@@ -83,6 +83,16 @@ describe("normalizeAttentionConfig", () => {
 	});
 });
 
+describe("DEFAULT_MODELS", () => {
+	it("puts the subscription model first, with paid fallbacks behind it", () => {
+		expect(DEFAULT_MODELS).toEqual([
+			"opencode-go/jev-1.14",
+			"openrouter/typesafe/jev-1.14",
+			"openrouter/microsoft/microsoft-decision-1.1",
+		]);
+	});
+});
+
 describe("readAttentionConfig", () => {
 	it("reads only the attention key", () => {
 		expect(readAttentionConfig({ attention: { enabled: false } })).toEqual({ enabled: false });

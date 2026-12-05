@@ -38,7 +38,7 @@ Claude's `defaultMode` and `allow` / `ask` / `deny` arrays are accepted as-is.
     "persistGrants": true,
     "reviewer": {
       "provider": "jev",
-      "model": "openrouter/~typesafe/jev-latest",
+      "models": ["opencode-go/jev-1.14", "openrouter/~typesafe/jev-latest"],
       "fallbackModel": "openrouter/anthropic/claude-haiku-4",
       "fallbackToLlm": true,
       "approveAt": 0.9,
@@ -82,8 +82,17 @@ questions — destructive, exfiltration, user intent, scope, risk — and the
 thresholds turn probabilities into a verdict. It is fast, produces no output
 tokens, and needs no prompt engineering.
 
-**LLM** fallback runs when JEV is unavailable and `fallbackToLlm` is on. If
-both fail, the verdict is `deny`: auto mode fails closed, never open.
+`reviewer.models` is an ordered cascade: the first model that returns a usable
+answer wins, and a missing id, missing auth, an error stop, a timeout, or an
+incomplete answer falls through to the next. The default puts the **OpenCode Go
+subscription** (`opencode-go/jev-1.14`) first, so the common case is billed to
+the plan, with `openrouter/~typesafe/jev-latest` behind it for when the plan is
+exhausted or Go is not signed in. `reviewer.model` is a one-entry shorthand for
+the same list.
+
+**LLM** fallback runs when the whole JEV cascade is unavailable and
+`fallbackToLlm` is on. If both fail, the verdict is `deny`: auto mode fails
+closed, never open.
 
 Verdicts are cached for the session by `hash(tool, input, cwd)`; only settled
 `allow` / `deny` verdicts are cached, never `ask`.

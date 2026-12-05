@@ -85,7 +85,7 @@ export function parseLlmVerdict(text: string): {
 export function createLlmProvider(
 	ctx: ExtensionContext,
 	config: ReviewerConfig,
-	spec: string | undefined = config.model,
+	spec: string | undefined = config.fallbackModel,
 ): VerdictProvider {
 	return {
 		id: "llm",

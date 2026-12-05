@@ -11,15 +11,12 @@
  * `ask` carrying `error`; the reviewer factory decides whether to fall back.
  */
 
-import type { Api, JsonObject, Model } from "@earendil-works/pi-ai";
+import type { JsonObject } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ReviewerConfig } from "../types.ts";
 import type { ReviewState, Verdict } from "../types.ts";
-import {
-	resolveClassifier,
-	withTimeout,
-	type Classifier,
-} from "../../_shared/classifier.ts";
+import { reviewerModels } from "../config.ts";
+import { askClassifier, resolveClassifier } from "../../_shared/classifier.ts";
 import {
 	reviewStateForModel,
 	verdictError,
@@ -79,6 +76,14 @@ export function jevQuestions() {
 	};
 }
 
+/**
+ * Ask the configured cascade in order and return the first usable verdict.
+ *
+ * A refused request (an exhausted subscription, a missing key) is reported by
+ * the model as an error stop, so it costs nothing to fall through to the next
+ * model. An answer that cannot be interpreted is a failed attempt too: the
+ * point of a cascade is a usable decision, not a response.
+ */
 export function createJevProvider(
 	ctx: ExtensionContext,
 	config: ReviewerConfig,
@@ -87,55 +92,40 @@ export function createJevProvider(
 		id: "jev",
 		async review(state: ReviewState, signal?: AbortSignal): Promise<Verdict> {
 			const started = Date.now();
-			const model = resolveClassifier(ctx, config.model);
-			if (!model) {
-				return verdictError(
-					"jev",
-					`no classifier model found for "${config.model ?? "any"}"`,
-					config.model,
-					Date.now() - started,
-				);
-			}
-			if (!ctx.modelRegistry.hasConfiguredAuth(model as unknown as Model<Api>)) {
-				return verdictError(
-					"jev",
-					`no authentication for ${model.provider}/${model.id}`,
-					`${model.provider}/${model.id}`,
-					Date.now() - started,
-				);
-			}
-			if (signal?.aborted) {
-				return verdictError("jev", "aborted", undefined, Date.now() - started);
-			}
-
+			const specs = reviewerModels(config);
+			const candidates = specs.length > 0 ? specs : [undefined];
 			const questions = jevQuestions();
-			try {
-				const result = await withTimeout(
-					ctx.modelRegistry.classify(model, {
+			const errors: string[] = [];
+
+			for (const spec of candidates) {
+				if (signal?.aborted) {
+					errors.push("aborted");
+					break;
+				}
+				const attempt = await askClassifier(
+					ctx,
+					spec,
+					{
 						state: reviewStateForModel(state) as JsonObject,
 						questions,
-					}),
-					config.timeoutSeconds * 1000,
-					"jev review",
+					},
+					{ timeoutMs: config.timeoutSeconds * 1000, signal },
 				);
-				const durationMs = Date.now() - started;
-				if (result.stopReason !== "stop") {
-					return verdictError(
-						"jev",
-						result.errorMessage ?? `classifier stopped: ${result.stopReason}`,
-						`${model.provider}/${model.id}`,
-						durationMs,
-					);
+				if (!attempt.ok) {
+					errors.push(`${attempt.label}: ${attempt.error}`);
+					continue;
 				}
-				return interpretJev(result.answers, config, model, durationMs);
-			} catch (error) {
-				return verdictError(
-					"jev",
-					(error as Error).message,
-					`${model.provider}/${model.id}`,
-					Date.now() - started,
-				);
+				const verdict = interpretJev(attempt.answers, config, attempt.model, Date.now() - started);
+				if (!verdict.error) return verdict;
+				errors.push(`${attempt.model}: ${verdict.reasons[0] ?? "unusable answer"}`);
 			}
+
+			return verdictError(
+				"jev",
+				errors.length > 0 ? errors.join("; ") : "no decision model configured",
+				specs[0],
+				Date.now() - started,
+			);
 		},
 	};
 }
@@ -143,7 +133,7 @@ export function createJevProvider(
 export function interpretJev(
 	answers: Record<string, { type: string; probability?: number; score?: number; choice?: string; confidence?: number }>,
 	config: ReviewerConfig,
-	model: Classifier,
+	modelId: string,
 	durationMs: number,
 ): Verdict {
 	const bool = (id: string): number | undefined =>
@@ -165,12 +155,7 @@ export function interpretJev(
 		intent === undefined ||
 		risk === undefined
 	) {
-		return verdictError(
-			"jev",
-			"classifier omitted a required answer",
-			`${model.provider}/${model.id}`,
-			durationMs,
-		);
+		return verdictError("jev", "classifier omitted a required answer", modelId, durationMs);
 	}
 
 	const probabilities = { destructive, exfiltration, intent };
@@ -209,7 +194,7 @@ export function interpretJev(
 		confidence,
 		reasons,
 		provider: "jev",
-		model: `${model.provider}/${model.id}`,
+		model: modelId,
 		probabilities,
 		durationMs,
 	};

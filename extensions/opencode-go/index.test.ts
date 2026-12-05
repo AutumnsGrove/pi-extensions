@@ -5,6 +5,7 @@ import {
 	buildOpenCodeGoProvider,
 	formatStatusMeters,
 	providerApis,
+	providerClassifiers,
 	withSessionId,
 } from "./index.ts";
 import type { UsageMeter } from "./usage.ts";
@@ -30,12 +31,31 @@ describe("buildOpenCodeGoProvider", () => {
 		expect(provider.getModels().length).toBeGreaterThan(0);
 	});
 
-	it("carries a wire API for every api the Go catalog routes to", () => {
+	it("carries an implementation for every api the Go catalog routes to", () => {
 		const baseline = (opencodeGoProvider() as Provider).getAllModels?.() ?? [];
-		const used = new Set(baseline.map((model) => model.api));
+		const chat = new Set(
+			baseline.filter((model) => model.type !== "classifier").map((model) => model.api),
+		);
+		const classifiers = new Set(
+			baseline.filter((model) => model.type === "classifier").map((model) => model.api),
+		);
 		// A catalog api with no implementation here fails at dispatch time: the
-		// model is listed in /model and every request to it throws.
-		expect(new Set(Object.keys(providerApis))).toEqual(used);
+		// model is listed and every request to it throws. This extension replaces
+		// pi's built-in provider, so both maps have to be complete.
+		expect(new Set(Object.keys(providerApis))).toEqual(chat);
+		expect(new Set(Object.keys(providerClassifiers))).toEqual(classifiers);
+	});
+
+	it("keeps Go's decision models callable", () => {
+		const provider = buildOpenCodeGoProvider();
+		const jev = (provider.getAllModels?.() ?? []).find(
+			(model) => model.type === "classifier" && model.id === "jev-1.14",
+		);
+		expect(jev).toMatchObject({ provider: "opencode-go", api: "typesafe-system-one" });
+		// `createProvider` only exposes `classify` when the classifier map has an
+		// entry, so this fails if `classifiers: providerClassifiers` is dropped —
+		// the exact shape of "listed in the catalog, unusable at dispatch".
+		expect(typeof provider.classify).toBe("function");
 	});
 });
 

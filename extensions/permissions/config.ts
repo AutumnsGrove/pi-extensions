@@ -23,7 +23,10 @@ export interface LoadedConfig {
 
 const DEFAULT_REVIEWER: ReviewerConfig = {
 	provider: "jev",
-	model: "openrouter/~typesafe/jev-latest",
+	// The OpenCode Go subscription first: its decision models are billed to the
+	// plan rather than per call. OpenRouter is the paid fallback for when the
+	// plan is exhausted, the key is missing, or Go is not signed in.
+	models: ["opencode-go/jev-1.14", "openrouter/~typesafe/jev-latest"],
 	fallbackToLlm: true,
 	approveAt: 0.9,
 	dangerAt: 0.9,
@@ -145,7 +148,25 @@ function normalizeReviewer(
 			warnings.push(`${where}.provider must be jev, llm, or off`);
 		}
 	}
-	if (typeof raw.model === "string" && raw.model.trim()) reviewer.model = raw.model.trim();
+	if (raw.models !== undefined) {
+		if (Array.isArray(raw.models)) {
+			const models = raw.models
+				.filter((entry): entry is string => typeof entry === "string")
+				.map((entry) => entry.trim())
+				.filter(Boolean);
+			if (models.length !== raw.models.length) {
+				warnings.push(`${where}.models entries must be strings`);
+			}
+			reviewer.models = models;
+		} else {
+			warnings.push(`${where}.models must be an array of classifier ids`);
+		}
+	}
+	if (typeof raw.model === "string" && raw.model.trim()) {
+		reviewer.model = raw.model.trim();
+		// `model` is the single-model shorthand; an explicit list wins.
+		if (!Array.isArray(raw.models)) reviewer.models = [reviewer.model];
+	}
 	if (typeof raw.fallbackModel === "string" && raw.fallbackModel.trim()) {
 		reviewer.fallbackModel = raw.fallbackModel.trim();
 	}
@@ -192,11 +213,18 @@ function normalizeRules(raw: unknown, where: string, warnings: string[]): RuleEn
 	return [];
 }
 
+/** The classifier cascade in effect, newest config shape first. */
+export function reviewerModels(config: ReviewerConfig): string[] {
+	if (config.models && config.models.length > 0) return config.models;
+	return config.model ? [config.model] : [];
+}
+
 /** `/permissions` output: mode, reviewer, and rule counts. */
 export function describeConfig(config: PermissionsConfig): string[] {
+	const models = reviewerModels(config.reviewer);
 	return [
 		`Mode: ${config.mode} (default decision: ${config.defaultDecision})`,
-		`Reviewer: ${config.reviewer.provider}${config.reviewer.model ? ` · ${config.reviewer.model}` : ""}${config.reviewer.fallbackToLlm ? " · llm fallback" : ""}`,
+		`Reviewer: ${config.reviewer.provider}${models.length > 0 ? ` · ${models.join(" → ")}` : ""}${config.reviewer.fallbackToLlm ? " · llm fallback" : ""}`,
 		`Rules: allow ${config.allow.length}, ask ${config.ask.length}, deny ${config.deny.length}`,
 		`Review tools: ${config.reviewTools.join(", ")}`,
 		`Log: ${config.log.enabled ? "on" : "off"}${config.log.fullState ? " (full state)" : " (redacted)"}`,

@@ -19,6 +19,11 @@ built-in catalog, per-model wire routing (`/chat/completions`, `/responses`,
 - **Live model list** — fetches OpenCode's Go catalog (`/zen/go/v1/models`) and
   merges it with pi's built-in metadata (plus models.dev), cached for 12 hours,
   so `/model` tracks the current Go list.
+- **Go's decision models** — `opencode-go/jev-1.14`, `gemini-decision-1`, and
+  `gpt-6-luna-decision` stay callable through `ctx.modelRegistry.classify()`,
+  billed to the plan instead of per call. `pi-attention` and `permissions` use
+  `opencode-go/jev-1.14` first and fall back to OpenRouter when the plan is
+  exhausted or Go is not signed in.
 - **`/usage`** — an overlay with the rolling 5-hour, weekly, and monthly meters
   as used-vs-limit bars (`$` and `%`, plus reset countdowns), each backed by a
   **pace line**: spend vs. the straight-line budget for the window, where the
@@ -96,7 +101,9 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
 - `index.ts` registers `opencode-go`, reusing `opencodeGoProvider()` from
   `@earendil-works/pi-ai/providers/opencode-go` and replacing only
   `auth.apiKey.login`. It registers all four wire APIs the catalog routes to,
-  each wrapped so a request always carries a session id (see caveats).
+  each wrapped so a request always carries a session id (see caveats), plus the
+  `typesafe-system-one` classifier API so the decision models keep working after
+  this provider replaces pi's built-in one.
 - `discovery.ts` fetches the live Go ids, enriches them with models.dev metadata,
   and caches the overlay in `~/.pi/agent/opencode-go-models.json`.
 - `usage.ts` calls `GET /api/go/status` and converts micro-cents (1e-8 USD) to

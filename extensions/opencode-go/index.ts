@@ -30,6 +30,7 @@ import {
 	openAICompletionsApi,
 	openAIResponsesApi,
 } from "@earendil-works/pi-ai/compat";
+import { typesafeSystemOneApi } from "@earendil-works/pi-ai/api/typesafe-system-one.lazy";
 import { opencodeGoProvider } from "@earendil-works/pi-ai/providers/opencode-go";
 import { withOpenCodeSessionHeader } from "@earendil-works/pi-ai/providers/opencode-headers";
 import {
@@ -85,6 +86,17 @@ export const providerApis = {
 	"openai-responses": withSessionId(withOpenCodeSessionHeader(openAIResponsesApi())),
 };
 
+/**
+ * Go's decision models speak TypeSafe's System One protocol on the `/systemone`
+ * endpoint, which unlike chat does not need the `x-opencode-session` routing
+ * header. Registering the implementation here is what keeps `jev-1.14`,
+ * `gemini-decision-1` and `gpt-6-luna-decision` callable after this extension
+ * replaces pi's built-in provider for the same id.
+ */
+export const providerClassifiers = {
+	"typesafe-system-one": typesafeSystemOneApi(),
+};
+
 /** Footer text: `go 5h 62% (1h 12m) · wk 31% · mo 44% (12d 0h)`. */
 export function formatStatusMeters(meters: UsageMeter[], now = Date.now()): string | undefined {
 	if (meters.length === 0) return undefined;
@@ -129,6 +141,7 @@ export function buildOpenCodeGoProvider(discovered: readonly Model<Api>[] = []):
 		},
 		models: [...baseline, ...discovered],
 		api: providerApis,
+		classifiers: providerClassifiers,
 	});
 }
 
