@@ -226,7 +226,7 @@ extensions/pi-review/
 │   ├── open.ts     open a URL in the system browser
 │   ├── secrets.ts  repo secrets and variables via gh
 │   └── server.ts   localhost redirect server for the manifest flow
-├── auth/           provider credential strategies (device grant, PKCE, paste)
+├── auth/           provider credential strategies (Console key, PKCE, paste)
 ├── uninstall.ts    removal branch + credential deletion + App links
 ├── workflow.ts     render .github/workflows/pi-review.yml from settings
 ├── settings.ts     .github/pi-review.json schema, defaults, validation
@@ -365,8 +365,8 @@ fixed (opt-in). Read `REVIEW.md` from the **base** branch, never the PR branch.
 3. **Workflow + settings**: `workflow.ts`, `settings.ts`, `gh secret set`,
    branch + PR-compare URL; manual key paste only. ✅ Done.
 4. **Provider auth**: OpenCode Go (CI token pathway or `provisionApiKey`), then
-   OpenRouter PKCE incl. headless code-paste. ✅ Done using the device grant +
-   `provisionApiKey`; no separate CI-token API surfaced.
+   OpenRouter PKCE incl. headless code-paste. ✅ Done with the Console key page
+   and paste; the Console no longer offers CLI/app key minting.
 5. **Panel**: model/thinking/tools UI, status, uninstall. ✅ Done as a dialog
    menu (`panel.ts`) rather than a custom TUI: every common field is editable,
    with the raw JSON editor one entry away for provider/paths/pins.
@@ -396,7 +396,7 @@ fixed (opt-in). Read `REVIEW.md` from the **base** branch, never the PR branch.
 ## Open questions
 
 - **OpenCode's direct CI token pathway**: find it in OpenCode's docs and decide
-  whether it replaces the device grant.
+  whether it replaces the Console key page.
 - **OpenRouter spend cap**: PKCE keys have no documented `limit`; a hard cap
   needs the provisioning API and a management key.
 - **App ownership**: personal vs org account for the manifest flow (the
@@ -511,15 +511,14 @@ Decisions made while building the runner, where it differs from the design above
 
 ## Implementation notes (milestone 4)
 
-- **OpenCode Go reuses the existing device grant.** `auth/opencode.ts` calls
-  `deviceSignIn` and `provisionApiKey` from the `opencode-go` extension with a
-  per-repository key name (`pi-review-<owner>-<repo>`), so provisioning can
-  never revoke the interactive `pi-<host>` key (the two names differ, and
-  `provisionApiKey` only revokes active keys with the *same* name). The session
-  `orgId` is forwarded. After re-reading OpenCode's docs, no separate "CI token"
-  endpoint surfaced that was better than provisioning; the documented CI use is
-  what this does. The module graph stays CI-safe (only `node:child_process` and
-  type-only pi-ai imports).
+- **OpenCode Go opens the Console instead of minting.** Go takes workspace
+  service keys (`oc_sk_…`). Since 2026-12-18 the Console refuses to create keys
+  from a CLI or app device sign-in (`client_session_refused`: "A CLI or app
+  sign-in can't create API keys"), so `auth/opencode.ts` points at the Console's
+  account keys page, names `pi-review-<owner>-<repo>`, and stores the pasted
+  key. The per-repository key name keeps the CI key separate from the interactive
+  `pi-<host>` key. The module graph stays CI-safe
+  (only node imports and type-only pi-ai imports).
 - **OpenRouter PKCE keeps the verifier in-process.** S256 only; the auth URL
   carries `callback_url`, `state`, and `key_label` (the repo name). A one-shot
   localhost callback validates `state` and refuses a mismatched redirect; a

@@ -21,7 +21,7 @@ const meter = (over: Partial<UsageMeter> & Pick<UsageMeter, "kind" | "short">): 
 });
 
 describe("buildOpenCodeGoProvider", () => {
-	it("registers OpenCode Go with built-in models and a provisioning login", () => {
+	it("registers OpenCode Go with built-in models and a Console key login", () => {
 		const provider = buildOpenCodeGoProvider();
 		expect(provider.id).toBe("opencode-go");
 		expect(provider.name).toBe("OpenCode Go");

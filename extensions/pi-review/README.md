@@ -89,12 +89,12 @@ one.
    polling briefly while GitHub catches up.
 5. **Review credential** — a dedicated key for the provider in
    `.github/pi-review.json`, stored as `PI_REVIEW_API_KEY`:
-   - **OpenCode Go** — device sign-in to the Console (the same grant
-     `/login opencode-go` uses), then a new Go key named
-     `pi-review-<owner>-<repo>`. The interactive `pi-<host>` key is never
-     touched, and re-provisioning revokes only keys with that CI name. A
-     dialog shows the wait: Escape cancels it, and a rejected, expired, or
-     cancelled code offers a fresh code, a pasted key, or a skip.
+   - **OpenCode Go** — opens the Console's keys page (`/console/account`) and
+     asks for a Go key named `pi-review-<owner>-<repo>`; create it with **Add API
+     key** under **Personal API keys**, then paste it back. The Console refuses
+     to mint keys from a CLI or app sign-in (`client_session_refused`), so the
+     installer cannot create the key itself, and the interactive `pi-<host>` key
+     is never touched.
    - **OpenRouter** — OAuth PKCE: a local callback receives a one-time code,
      the verifier never leaves the process, and `key_label` is the repository
      name. The headless fallback pastes the code the page shows.
@@ -652,15 +652,17 @@ stops are never recovered into a review.
   days, so a command that prints its environment can put the provider key there;
   keep the key dedicated and revocable, and leave `bash` off when a review does
   not need it.
-- The provider key is minted as a dedicated, revocable key per repository. It
-  is written only to the repository secret, never to the settings file, a log,
-  or the terminal (the paste path is the exception: the key is visible while
-  typing, which the prompt says).
+- The provider key is a dedicated, revocable key per repository. OpenRouter
+  keys are minted during the wizard; OpenCode Go keys are created by the user in
+  the Console and pasted back. Either way the key is written only to the
+  repository secret, never to the settings file, a log, or the terminal (the
+  paste path is the exception: the key is visible while typing, which the prompt
+  says).
 - OpenRouter PKCE: the code verifier stays in the process, so a leaked
   authorization code cannot be exchanged; the callback validates `state`.
   Revoke minted keys at <https://openrouter.ai/keys>.
-- OpenCode Go: keys live under the `pi` service account in the Console; revoke
-  them there. The CI key name makes them easy to spot.
+- OpenCode Go: create and revoke keys on the Console's account keys page; the
+  CI key name makes them easy to spot.
 
 ## Development
 

@@ -1,7 +1,7 @@
 # opencode-go
 
-Use an **OpenCode Go** subscription as a native pi provider — one browser
-sign-in, models in `/model`, and a `/usage` view of your rolling allowance.
+Use an **OpenCode Go** subscription as a native pi provider — a key created in
+the Console, models in `/model`, and a `/usage` view of your rolling allowance.
 
 The extension registers `opencode-go` (the same id pi ships) and keeps pi's
 built-in catalog, per-model wire routing (`/chat/completions`, `/responses`,
@@ -9,11 +9,10 @@ built-in catalog, per-model wire routing (`/chat/completions`, `/responses`,
 
 ## Features
 
-- **One-click browser sign-in** with the official OAuth device flow
-  (`opencode-cli`). pi shows a short code and opens the pre-filled approval page.
-- **Auto-provisions a Go API key.** Go inference accepts workspace service keys,
-  not Console sessions, so after you approve, the extension creates a key named
-  `pi-<host>` under a `pi` service account and stores it. No copy-paste.
+- **Console key login.** `/login opencode-go` opens the Console's account keys
+  page, names the per-machine key (`pi-<host>`), and stores the key you paste.
+  The Console refuses to mint keys from a CLI or app sign-in
+  (`client_session_refused`), so a browser session has to create the key.
 - **`/login opencode-go`** — the standard pi login flow; `OPENCODE_API_KEY` and
   any stored key still work as the API-key fallback.
 - **Live model list** — fetches OpenCode's Go catalog (`/zen/go/v1/models`) and
@@ -51,12 +50,14 @@ pi -e /path/to/pi-extensions
 /login opencode-go
 ```
 
-Choose **OpenCode Go account**. Approve the device code in the browser and pi
-provisions a key automatically. If the `pi` service account does not exist it is
-created; the per-machine key replaces any previous key with the same name.
+Choose **OpenCode Go account**. pi opens the Console's keys page
+(`/console/account`) and asks for a key named `pi-<host>`. Click **Add API key**
+under **Personal API keys**, pick the workspace, create it with that name, and
+paste it back into pi. Revoke any old key with the same name if you are replacing
+it.
 
-Sign out with `/logout opencode-go`. The provisioned key can also be revoked in
-the OpenCode Console.
+Sign out with `/logout opencode-go`. Created keys can be revoked in the OpenCode
+Console.
 
 ## Usage
 
@@ -95,9 +96,8 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
 
 ## How it works
 
-- `oauth.ts` runs the device grant (`/auth/device/code` → approve →
-  `/auth/device/token`), reads `/api/user` + `/api/orgs`, then calls
-  `/api/service-accounts` (with `x-org-id`) to mint a key.
+- `oauth.ts` links the Console account keys page, opens it in the browser, and
+  prompts for the Go API key to store as the `opencode-go` credential.
 - `index.ts` registers `opencode-go`, reusing `opencodeGoProvider()` from
   `@earendil-works/pi-ai/providers/opencode-go` and replacing only
   `auth.apiKey.login`. It registers all four wire APIs the catalog routes to,
@@ -122,5 +122,8 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
   `sessionId`, so extensions that make a side call with none (pi-memory's
   background extraction does) get an id generated for them here, and their
   reply is real rather than an empty one.
-- The Console OAuth server is undocumented and may change. The parser is
-  defensive and reports a clear "response was not recognised" error.
+- The Console only creates workspace service keys from a browser session: a CLI
+  or app device sign-in is refused with `client_session_refused` ("A CLI or app
+  sign-in can't create API keys"), so login asks you to create the key in the
+  browser instead of minting it. A service-account key granted `keys:write`
+  explicitly is the only scripted route the Console offers.

@@ -53,8 +53,8 @@ const SUBCOMMANDS = ["run", "status", "install", "settings", "uninstall", "help"
 
 /**
  * Aborts in-flight command work. Pi invalidates the command ctx on reload, so
- * every await that can outlive the command (device sign-in, dialogs, the local
- * review child) watches this signal instead of calling a stale ctx.
+ * every await that can outlive the command (key dialogs, the local review
+ * child) watches this signal instead of calling a stale ctx.
  */
 let activeRun: AbortController | undefined;
 
@@ -511,10 +511,6 @@ function wizardUi(ctx: ExtensionCommandContext, signal?: AbortSignal): WizardUI 
 		// The multi-line editor has no signal option; race it so a reload cannot
 		// leave the command waiting on a dialog pi already removed.
 		editor: (title, prefill) => abortable(ctx.ui.editor(title, prefill), signal, undefined),
-		wait: async (title, message, waitOpts) => {
-			// A one-option selector: any close (Enter, Escape, timeout) stops waiting.
-			await ctx.ui.select(`${title}\n\n${message}`, ["Cancel sign-in"], waitOpts);
-		},
 		notify: (message, type) => ctx.ui.notify(message, type),
 	};
 }
