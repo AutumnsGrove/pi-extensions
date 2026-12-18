@@ -1,8 +1,8 @@
 # opencode-go — native OpenCode Go provider for pi
 
-Goal: use an **OpenCode Go** subscription as a first-class pi provider — one
-browser sign-in, native model picker entry, and a `/usage` view of the rolling
-5-hour / weekly / monthly allowance.
+Goal: use an **OpenCode Go** subscription as a first-class pi provider — a key
+created in the Console, native model picker entry, and a `/usage` view of the
+rolling 5-hour / weekly / monthly allowance.
 
 ## What we learned (researched + live-verified 2026-10-09)
 
@@ -21,21 +21,27 @@ browser sign-in, native model picker entry, and a `/usage` view of the rolling
   `POST /auth/device/code` → approve in the browser →
   `POST /auth/device/token` → `{ access_token, refresh_token, expires_in }`.
   The session token works for `/api/user`, `/api/orgs`, and the Console API.
-- **Console API**: with a session token, `GET/POST /api/service-accounts`
-  (plus `POST /api/service-accounts/:id/keys`) mints service keys — the same
-  thing the Console's "API key" button does. Session-token calls need
-  `x-org-id`.
+- **Console API**: keys are under `GET /api/service-accounts` and
+  `POST /api/service-accounts/:id/keys`. Since 2026-12-18 a CLI/app device
+  session is refused with `client_session_refused` ("A CLI or app sign-in can't
+  create API keys"); only a first-party browser session or a service key with
+  `keys:write` can create one. The login therefore points at
+  `{console}/api/service-accounts` and asks for the key the user creates there.
 - The Auth-Code + PKCE flow is gated behind an undocumented `resource`
   parameter and a first-party-only client, so it was abandoned in favour of the
   official device grant.
+- **Update 2026-12-18:** the device grant still yields a Console session, but
+  creating a service key from it is now refused with `client_session_refused`
+  ("A CLI or app sign-in can't create API keys"). Activation opens the Console
+  service-account page and stores a key the user creates in the browser.
 
 ## Design
 
 ```
 extensions/opencode-go/
-├── index.ts    register opencode-go (built-in catalog + provisioning login), /usage, status widget
-├── config.ts   server origin, client id, service-account + key naming
-├── oauth.ts    device flow, Console user/org lookup, API-key provisioning
+├── index.ts    register opencode-go (built-in catalog + Console key login), /usage, status widget
+├── config.ts   server origin and key naming
+├── oauth.ts    Console service-account link and key paste login
 ├── discovery.ts live Go model discovery + models.dev enrichment (cached)
 ├── usage.ts    fetch/parse/format Go meters
 └── panel.ts    /usage overlay
@@ -43,12 +49,11 @@ extensions/opencode-go/
 
 ### Login (`/login opencode-go`)
 
-1. Device authorization grant with `opencode-cli`; pi shows the code/URL and we
-   also open the pre-filled approval page.
-2. Read the account + workspace (`/api/user`, `/api/orgs`).
-3. Ensure the `pi` service account exists, revoke any active key with this
-   machine's name (`pi-<host>`), then create a fresh key and store it as pi's
-   `api_key` credential for `opencode-go`.
+1. Open the Console's service-account page (`{console}/api/service-accounts`) and
+   show the link, asking for a key named `pi-<host>` under the `pi` service
+   account.
+2. Prompt for the pasted key and store it as pi's `api_key` credential for
+   `opencode-go`.
 
 No OAuth credential is persisted, so there is no token refresh — a service key
 is static. `OPENCODE_API_KEY` and any stored key still resolve through the
@@ -58,7 +63,7 @@ built-in api-key path.
 
 Reuse `opencodeGoProvider()` from
 `@earendil-works/pi-ai/providers/opencode-go` (per-model wire API, base URLs,
-`x-opencode-session`) and replace only `auth.apiKey.login` with the provisioning
+`x-opencode-session`) and replace only `auth.apiKey.login` with the Console key
 flow above. The registered model list is the built-in catalog plus a live
 overlay from `GET /zen/go/v1/models` (models.dev-enriched, cached 12h in
 `~/.pi/agent/opencode-go-models.json`), so `/model` tracks the current Go list.
@@ -81,6 +86,7 @@ primary.
 
 - Some Go models (e.g. DeepSeek V4) require the workspace "Global regions"
   privacy setting; the gateway returns a clear 400 otherwise.
-- Provisioning creates a revocable `oc_sk_` key named `pi-<host>` under a `pi`
-  service account in your workspace.
-- The Console OAuth server is undocumented and may change.
+- The key is a revocable `oc_sk_` key the user creates in the Console, named
+  `pi-<host>` under the `pi` service account.
+- The Console refuses key creation from a CLI/app sign-in
+  (`client_session_refused`), so login cannot mint it automatically.

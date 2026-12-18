@@ -3,11 +3,10 @@
  *
  * Reuses pi's built-in `opencode-go` catalog and streaming code (per-model wire
  * API, base URLs, `x-opencode-session` header) and only replaces the login: the
- * built-in `OPENCODE_API_KEY` path stays, and `/login opencode-go` signs in to
- * the OpenCode Console with the OAuth device grant, then provisions a
- * per-machine Go API key and stores it.
+ * built-in `OPENCODE_API_KEY` path stays, and `/login opencode-go` opens the
+ * Console's service-account page and stores the Go API key created there.
  *
- *   /login opencode-go   device sign-in + auto-provision a Go API key
+ *   /login opencode-go   create a Go API key in the Console and store it
  *   /usage               rolling 5h / weekly / monthly meters vs. the plan
  *
  * The model list is the built-in catalog plus a live overlay from
@@ -121,7 +120,7 @@ const readStoredKey = (): string | undefined => {
 		: undefined;
 };
 
-/** Built-in OpenCode Go catalog/streaming + live overlay + a provisioning login. */
+/** Built-in OpenCode Go catalog/streaming + live overlay + a Console key login. */
 export function buildOpenCodeGoProvider(discovered: readonly Model<Api>[] = []): Provider {
 	const base = opencodeGoProvider() as Provider;
 	const apiKey = base.auth.apiKey;

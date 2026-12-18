@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { defaultKeyName, OPENCODE_CLIENT_ID, PROVIDER_ID, resolveServer } from "./config.ts";
+import { defaultKeyName, PROVIDER_ID, resolveServer } from "./config.ts";
 
 describe("config", () => {
-	it("uses stable provider and client ids", () => {
+	it("uses a stable provider id", () => {
 		expect(PROVIDER_ID).toBe("opencode-go");
-		expect(OPENCODE_CLIENT_ID).toBe("opencode-cli");
 	});
 
 	it("prefers the explicit server override and strips trailing slashes", () => {
