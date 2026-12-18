@@ -5,18 +5,18 @@
  * tokens. The Console only creates those from a browser session: a CLI or app
  * device sign-in is refused with `client_session_refused` ("A CLI or app sign-in
  * can't create API keys"). So the installer cannot mint a per-repository key
- * itself; it opens the Console's account keys page, names the key to create,
- * and stores the pasted key as the repository secret.
+ * itself; it opens the Console workspace, names the scoped service-account key
+ * to create, and stores the pasted key as the repository secret.
  */
 
-import { consoleKeysUrl } from "../../opencode-go/oauth.ts";
+import { consoleWorkspaceUrl } from "../../opencode-go/oauth.ts";
 
-/** Console page where a browser session creates the per-repository key. */
+/** Console entry URL; the app resolves the signed-in user's workspace. */
 export function opencodeConsoleUrl(): string {
-	return consoleKeysUrl();
+	return consoleWorkspaceUrl();
 }
 
 /** What to tell the user before prompting for the key. */
 export function opencodeKeyInstructions(keyName: string): string {
-	return `Create a Go API key named ${keyName} in the OpenCode Console (Personal API keys → Add API key), then paste it here.`;
+	return `Create a Go API key named ${keyName} in the OpenCode Console (Service accounts → pi → create a key), then paste it here.`;
 }

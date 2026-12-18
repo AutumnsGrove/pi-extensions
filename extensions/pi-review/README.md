@@ -89,12 +89,12 @@ one.
    polling briefly while GitHub catches up.
 5. **Review credential** — a dedicated key for the provider in
    `.github/pi-review.json`, stored as `PI_REVIEW_API_KEY`:
-   - **OpenCode Go** — opens the Console's keys page (`/console/account`) and
-     asks for a Go key named `pi-review-<owner>-<repo>`; create it with **Add API
-     key** under **Personal API keys**, then paste it back. The Console refuses
-     to mint keys from a CLI or app sign-in (`client_session_refused`), so the
-     installer cannot create the key itself, and the interactive `pi-<host>` key
-     is never touched.
+   - **OpenCode Go** — opens the Console workspace (`/console/workspace`) and
+     asks for a scoped service-account key named `pi-review-<owner>-<repo>`;
+     create it under **Service accounts → pi**, then paste it back. The Console
+     refuses to mint keys from a CLI or app sign-in (`client_session_refused`),
+     so the installer cannot create the key itself, and the interactive
+     `pi-<host>` key is never touched.
    - **OpenRouter** — OAuth PKCE: a local callback receives a one-time code,
      the verifier never leaves the process, and `key_label` is the repository
      name. The headless fallback pastes the code the page shows.
@@ -661,8 +661,8 @@ stops are never recovered into a review.
 - OpenRouter PKCE: the code verifier stays in the process, so a leaked
   authorization code cannot be exchanged; the callback validates `state`.
   Revoke minted keys at <https://openrouter.ai/keys>.
-- OpenCode Go: create and revoke keys on the Console's account keys page; the
-  CI key name makes them easy to spot.
+- OpenCode Go: keys live under the `pi` service account in the Console; create
+  and revoke them there. The CI key name makes them easy to spot.
 
 ## Development
 

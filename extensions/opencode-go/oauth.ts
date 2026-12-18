@@ -5,9 +5,10 @@
  * workspace **service key** (`oc_sk_…`), not a Console session token. The
  * Console only creates keys from a first-party browser session: a CLI or app
  * device sign-in is refused with `client_session_refused` ("A CLI or app sign-in
- * can't create API keys"). So the login opens the Console's account keys page,
- * asks for a key name this machine can recognise, and stores the key the user
- * creates there as pi's api-key credential.
+ * can't create API keys"). So the login opens the Console workspace (which
+ * resolves the workspace from the browser session), asks for a scoped service
+ * account key named for this machine, and stores the key the user creates there
+ * as pi's api-key credential.
  */
 
 import { spawn } from "node:child_process";
@@ -33,12 +34,13 @@ export function openExternalUrl(url: string): boolean {
 }
 
 /**
- * Console page where a browser session creates an API key. The UI is an app at
- * `/console` and its keys page lives at `/account` (Personal API keys → Add API
- * key); `/api/...` URLs are JSON endpoints, not browser pages.
+ * Console entry URL. The UI resolves the signed-in user's workspace from the
+ * browser session and redirects into it, so no workspace id is needed in the
+ * URL. From there, keys live under Service accounts (scoped) rather than the
+ * personal keys on `/account`. `/api/...` URLs are JSON endpoints, not pages.
  */
-export function consoleKeysUrl(server: string = resolveServer()): string {
-	return `${server.replace(/\/+$/, "")}/account`;
+export function consoleWorkspaceUrl(server: string = resolveServer()): string {
+	return `${server.replace(/\/+$/, "")}/workspace`;
 }
 
 export interface ConnectOptions {
@@ -57,12 +59,12 @@ export async function connectOpenCodeGo(
 	options: ConnectOptions = {}
 ): Promise<ApiKeyCredential> {
 	const keyName = options.keyName ?? defaultKeyName();
-	const url = consoleKeysUrl(options.server);
+	const url = consoleWorkspaceUrl(options.server);
 	interaction.signal.throwIfAborted();
 	interaction.notify({
 		type: "info",
-		message: `Create a Go API key named ${keyName} in the OpenCode Console (Personal API keys → Add API key), then paste it here.`,
-		links: [{ url, label: "OpenCode Console — API keys" }],
+		message: `Create a Go API key named ${keyName} in the OpenCode Console (Service accounts → pi → create a key), then paste it here.`,
+		links: [{ url, label: "OpenCode Console" }],
 	});
 	if (options.openBrowser !== false) openExternalUrl(url);
 
