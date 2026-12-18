@@ -515,9 +515,9 @@ Decisions made while building the runner, where it differs from the design above
   service keys (`oc_sk_…`). Since 2026-12-18 the Console refuses to create keys
   from a CLI or app device sign-in (`client_session_refused`: "A CLI or app
   sign-in can't create API keys"), so `auth/opencode.ts` points at the Console's
-  account keys page, names `pi-review-<owner>-<repo>`, and stores the pasted
-  key. The per-repository key name keeps the CI key separate from the interactive
-  `pi-<host>` key. The module graph stays CI-safe
+  workspace, names the service-account key `pi-review-<owner>-<repo>`, and
+  stores the pasted key. The `pi` service account and the per-repository key name
+  keep the CI key separate from the interactive `pi-<host>` key. The module graph stays CI-safe
   (only node imports and type-only pi-ai imports).
 - **OpenRouter PKCE keeps the verifier in-process.** S256 only; the auth URL
   carries `callback_url`, `state`, and `key_label` (the repo name). A one-shot

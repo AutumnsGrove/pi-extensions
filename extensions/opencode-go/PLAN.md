@@ -26,15 +26,15 @@ rolling 5-hour / weekly / monthly allowance.
   session is refused with `client_session_refused` ("A CLI or app sign-in can't
   create API keys"); only a first-party browser session or a service key with
   `keys:write` can create one. The login therefore points at
-  `{console}/account` (Personal API keys → Add API key) and asks for the key the
-  user creates there.
+  `{console}/workspace` (which resolves the workspace from the browser session)
+  and asks for a scoped Service accounts key under `pi`.
 - The Auth-Code + PKCE flow is gated behind an undocumented `resource`
   parameter and a first-party-only client, so it was abandoned in favour of the
   official device grant.
 - **Update 2026-12-18:** the device grant still yields a Console session, but
   creating a service key from it is now refused with `client_session_refused`
   ("A CLI or app sign-in can't create API keys"). Activation opens the Console
-  account keys page and stores a key the user creates in the browser.
+  workspace and stores a service-account key the user creates in the browser.
 
 ## Design
 
@@ -42,7 +42,7 @@ rolling 5-hour / weekly / monthly allowance.
 extensions/opencode-go/
 ├── index.ts    register opencode-go (built-in catalog + Console key login), /usage, status widget
 ├── config.ts   server origin and key naming
-├── oauth.ts    Console account keys link and key paste login
+├── oauth.ts    Console workspace link and key paste login
 ├── discovery.ts live Go model discovery + models.dev enrichment (cached)
 ├── usage.ts    fetch/parse/format Go meters
 └── panel.ts    /usage overlay
@@ -50,8 +50,8 @@ extensions/opencode-go/
 
 ### Login (`/login opencode-go`)
 
-1. Open the Console's account keys page (`{console}/account`) and show the link,
-   asking for a key named `pi-<host>` (Personal API keys → Add API key).
+1. Open the Console workspace (`{console}/workspace`) and show the link, asking
+   for a scoped key named `pi-<host>` (Service accounts → pi → create a key).
 2. Prompt for the pasted key and store it as pi's `api_key` credential for
    `opencode-go`.
 
@@ -86,7 +86,7 @@ primary.
 
 - Some Go models (e.g. DeepSeek V4) require the workspace "Global regions"
   privacy setting; the gateway returns a clear 400 otherwise.
-- The key is a revocable `oc_sk_` key the user creates in the Console, named
-  `pi-<host>`.
+- The key is a revocable `oc_sk_` service-account key the user creates in the
+  Console, named `pi-<host>` under the `pi` service account.
 - The Console refuses key creation from a CLI/app sign-in
   (`client_session_refused`), so login cannot mint it automatically.
