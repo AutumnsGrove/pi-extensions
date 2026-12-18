@@ -865,11 +865,13 @@ describe("installPiReview settings and key", () => {
 		});
 		const outcome = await harness({ runner, ui, opened }).run();
 		expect(outcome.apiKeySet).toBe(true);
-		expect(opened).toContain("https://opencode.ai/console/api/service-accounts");
+		expect(opened).toContain("https://opencode.ai/console/account");
 		expect(
 			ui.notifications.some(
 				(entry) =>
-					entry.message.includes("pi-review-owner-repo") && entry.message.includes("paste it here")
+					entry.message.includes("pi-review-owner-repo") &&
+					entry.message.includes("Add API key") &&
+					entry.message.includes("paste it here")
 			)
 		).toBe(true);
 		const keyCall = runner.calls.find((call) => call.args[2] === API_KEY_SECRET);

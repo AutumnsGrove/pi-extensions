@@ -4,7 +4,7 @@
  * Reuses pi's built-in `opencode-go` catalog and streaming code (per-model wire
  * API, base URLs, `x-opencode-session` header) and only replaces the login: the
  * built-in `OPENCODE_API_KEY` path stays, and `/login opencode-go` opens the
- * Console's service-account page and stores the Go API key created there.
+ * Console's account keys page and stores the Go API key created there.
  *
  *   /login opencode-go   create a Go API key in the Console and store it
  *   /usage               rolling 5h / weekly / monthly meters vs. the plan

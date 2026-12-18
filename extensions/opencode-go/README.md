@@ -9,7 +9,7 @@ built-in catalog, per-model wire routing (`/chat/completions`, `/responses`,
 
 ## Features
 
-- **Console key login.** `/login opencode-go` opens the Console's service-account
+- **Console key login.** `/login opencode-go` opens the Console's account keys
   page, names the per-machine key (`pi-<host>`), and stores the key you paste.
   The Console refuses to mint keys from a CLI or app sign-in
   (`client_session_refused`), so a browser session has to create the key.
@@ -50,11 +50,11 @@ pi -e /path/to/pi-extensions
 /login opencode-go
 ```
 
-Choose **OpenCode Go account**. pi opens the Console's service-account page
-(`/api/service-accounts`) and asks for a key named `pi-<host>`. Under the `pi`
-service account (create one if the workspace has none), create a new key with
-that name and paste it back into pi. Delete any old key with the same name if you
-are replacing it.
+Choose **OpenCode Go account**. pi opens the Console's keys page
+(`/console/account`) and asks for a key named `pi-<host>`. Click **Add API key**
+under **Personal API keys**, pick the workspace, create it with that name, and
+paste it back into pi. Revoke any old key with the same name if you are replacing
+it.
 
 Sign out with `/logout opencode-go`. Created keys can be revoked in the OpenCode
 Console.
@@ -96,8 +96,8 @@ and the month 100% (so a $60 plan shows $12 / $30 / $60).
 
 ## How it works
 
-- `oauth.ts` links the Console service-account page, opens it in the browser,
-  and prompts for the Go API key to store as the `opencode-go` credential.
+- `oauth.ts` links the Console account keys page, opens it in the browser, and
+  prompts for the Go API key to store as the `opencode-go` credential.
 - `index.ts` registers `opencode-go`, reusing `opencodeGoProvider()` from
   `@earendil-works/pi-ai/providers/opencode-go` and replacing only
   `auth.apiKey.login`. It registers all four wire APIs the catalog routes to,

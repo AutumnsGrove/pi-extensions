@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { connectOpenCodeGo, consoleServiceAccountsUrl } from "./oauth.ts";
+import { connectOpenCodeGo, consoleKeysUrl } from "./oauth.ts";
 
 const interactionFor = (answer: string) => {
 	const prompts: { type: string; message: string; placeholder?: string }[] = [];
@@ -19,13 +19,13 @@ const interactionFor = (answer: string) => {
 	};
 };
 
-describe("consoleServiceAccountsUrl", () => {
-	it("points at the Console's service-account page", () => {
-		expect(consoleServiceAccountsUrl("https://opencode.ai/console")).toBe(
-			"https://opencode.ai/console/api/service-accounts"
+describe("consoleKeysUrl", () => {
+	it("points at the Console's account keys page", () => {
+		expect(consoleKeysUrl("https://opencode.ai/console")).toBe(
+			"https://opencode.ai/console/account"
 		);
-		expect(consoleServiceAccountsUrl("https://example.test/console/")).toBe(
-			"https://example.test/console/api/service-accounts"
+		expect(consoleKeysUrl("https://example.test/console/")).toBe(
+			"https://example.test/console/account"
 		);
 	});
 });
@@ -41,9 +41,8 @@ describe("connectOpenCodeGo", () => {
 		expect(credential).toEqual({ type: "api_key", key: "oc_sk_pasted" });
 		expect(events[0]?.type).toBe("info");
 		expect(events[0]?.message).toContain("pi-test-host");
-		expect(events[0]?.links?.[0]?.url).toBe(
-			"https://opencode.ai/console/api/service-accounts"
-		);
+		expect(events[0]?.message).toContain("Add API key");
+		expect(events[0]?.links?.[0]?.url).toBe("https://opencode.ai/console/account");
 		expect(prompts[0]).toMatchObject({ type: "secret", placeholder: "oc_sk_…" });
 	});
 
