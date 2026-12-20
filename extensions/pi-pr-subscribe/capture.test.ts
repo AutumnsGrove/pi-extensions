@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractPostedIds, extractPostedTarget, shellSegments, targetMatches } from "./capture.ts";
+import { extractPostedIds, extractPostedRepo, extractPostedTarget, shellSegments, targetMatches } from "./capture.ts";
 
 describe("extractPostedIds", () => {
 	it("reads the fragment URLs gh prints", () => {
@@ -145,6 +145,16 @@ describe("extractPostedTarget", () => {
 		expect(extractPostedTarget("gh pr checks 32")).toBeUndefined();
 		expect(extractPostedTarget("git commit -m 'gh pr comment 32'")).toBeUndefined();
 		expect(extractPostedTarget("ls")).toBeUndefined();
+	});
+});
+
+describe("extractPostedRepo", () => {
+	it("reads the repository from a printed pull-request URL", () => {
+		expect(extractPostedRepo("https://github.com/AutumnsGrove/Harbor/pull/26#issuecomment-12")).toEqual({
+			owner: "AutumnsGrove",
+			repo: "Harbor",
+		});
+		expect(extractPostedRepo("posted")).toBeUndefined();
 	});
 });
 

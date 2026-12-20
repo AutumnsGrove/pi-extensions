@@ -38,6 +38,8 @@ class FakeGh {
 	checks: unknown[] = [];
 	issueComments: unknown[] = [];
 	auth = true;
+	viewerLogin = "AutumnsGrove";
+	repoPermissions: Record<string, string> = { "autumnsgrove/harbor": "ADMIN" };
 	prView: string | null = JSON.stringify({ number: 32, url: "https://github.com/o/r/pull/32", state: "OPEN" });
 	calls: string[] = [];
 
@@ -47,6 +49,21 @@ class FakeGh {
 		if (key === "git remote") return { stdout: "origin", code: 0 };
 		if (key === "git remote get-url origin") return { stdout: "git@github.com:AutumnsGrove/pi-extensions.git", code: 0 };
 		if (key === "gh auth status") return this.auth ? { stdout: "ok", code: 0 } : { stdout: "", code: 1 };
+		if (key.startsWith("gh repo view ")) {
+			const match = /^gh repo view (\S+)/.exec(key);
+			const permission = match?.[1] ? this.repoPermissions[match[1].toLowerCase()] : undefined;
+			return permission
+				? { stdout: JSON.stringify({ viewerPermission: permission }), code: 0 }
+				: { stdout: "", code: 1 };
+		}
+		if (key === "gh api user") return { stdout: JSON.stringify({ login: this.viewerLogin }), code: 0 };
+		if (key.startsWith("gh pr view") && key.includes("--repo")) {
+			const match = /--repo (\S+)/.exec(key);
+			const permission = match?.[1] ? this.repoPermissions[match[1].toLowerCase()] : undefined;
+			return permission
+				? { stdout: JSON.stringify({ author: { login: this.viewerLogin } }), code: 0 }
+				: { stdout: "", code: 1 };
+		}
 		if (key.startsWith("gh pr view")) return this.prView ? { stdout: this.prView, code: 0 } : { stdout: "", code: 1 };
 		if (key.startsWith("gh api")) {
 			const path = args.at(-1) ?? "";
@@ -222,7 +239,30 @@ describe("subscribe_pr_activity", () => {
 		expect(listSubscriptions("session-1")).toHaveLength(1);
 	});
 
-	it("refuses a repository that is not a git remote", async () => {
+	it("allows a repository the gh login maintains, even outside the session's remotes", async () => {
+		const h = load();
+		const result = await call(h, "subscribe_pr_activity", {
+			owner: "AutumnsGrove",
+			repo: "Harbor",
+			pullNumber: 32,
+		});
+		expect(result.content[0]?.text).toContain("Subscribed to AutumnsGrove/Harbor#32");
+		expect(getSubscription({ owner: "AutumnsGrove", repo: "Harbor", number: 32 })).toBeDefined();
+	});
+
+	it("allows a PR the gh login authored in a repo it only reads", async () => {
+		const h = load();
+		h.server.repoPermissions["autumnsgrove/other"] = "READ";
+		const result = await call(h, "subscribe_pr_activity", {
+			owner: "AutumnsGrove",
+			repo: "other",
+			pullNumber: 32,
+		});
+		expect(result.content[0]?.text).toContain("Subscribed to AutumnsGrove/other#32");
+		expect(getSubscription({ owner: "AutumnsGrove", repo: "other", number: 32 })).toBeDefined();
+	});
+
+	it("refuses a repository the gh login neither maintains nor authored", async () => {
 		const h = load();
 		const result = await call(h, "subscribe_pr_activity", { owner: "evil", repo: "x", pullNumber: 1 });
 		expect(result.content[0]?.text).toContain("is not a remote of this repository");
@@ -588,6 +628,22 @@ describe("own comments", () => {
 			});
 		}
 		expect(getSubscription(ref)?.ownPostAts).toHaveLength(2);
+	});
+
+	it("recognises a comment posted from another project's worktree by the URL gh printed", async () => {
+		const h = load();
+		await call(h, "subscribe_pr_activity", { owner: "AutumnsGrove", repo: "Harbor", pullNumber: 32 });
+		await h.emit("tool_result", {
+			toolName: "bash",
+			toolCallId: "c1",
+			input: { command: "gh pr comment 32 --body 'on it'" },
+			content: [
+				{ type: "text", text: "https://github.com/AutumnsGrove/Harbor/pull/32#issuecomment-3550000003" },
+			],
+			isError: false,
+		});
+		const sub = getSubscription({ owner: "AutumnsGrove", repo: "Harbor", number: 32 });
+		expect(sub?.cursor.ownIds).toContain("3550000003");
 	});
 
 	it("does not open the echo window when the id was captured", async () => {

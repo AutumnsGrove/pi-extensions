@@ -105,6 +105,65 @@ export async function resolvePullForBranch(
 	}
 }
 
+/**
+ * Whether the `gh` login can act on a repository: a write-ish collaborator role.
+ *
+ * The tool's cross-repo guard uses this to allow any PR in a repo the session is
+ * maintaining, not only remotes of the session's original directory. A worktree
+ * of another project is the common case; an injected comment cannot grant a
+ * collaborator role.
+ */
+const MAINTAINER_PERMISSIONS = new Set(["ADMIN", "MAINTAIN", "WRITE", "TRIAGE"]);
+
+export async function canMaintainRepo(
+	exec: Exec,
+	owner: string,
+	repo: string,
+	cwd: string
+): Promise<boolean> {
+	const raw = await run(
+		exec,
+		"gh",
+		["repo", "view", `${owner}/${repo}`, "--json", "viewerPermission"],
+		cwd,
+		15_000
+	);
+	if (!raw) return false;
+	try {
+		const parsed = JSON.parse(raw) as { viewerPermission?: unknown };
+		const permission = typeof parsed.viewerPermission === "string" ? parsed.viewerPermission.toUpperCase() : "";
+		return MAINTAINER_PERMISSIONS.has(permission);
+	} catch {
+		return false;
+	}
+}
+
+/** Whether the `gh` login opened this pull request. */
+export async function authoredPull(exec: Exec, ref: PrRef, cwd: string): Promise<boolean> {
+	const [userRaw, pullRaw] = await Promise.all([
+		run(exec, "gh", ["api", "user"], cwd, 15_000),
+		run(
+			exec,
+			"gh",
+			["pr", "view", String(ref.number), "--repo", `${ref.owner}/${ref.repo}`, "--json", "author"],
+			cwd,
+			15_000
+		),
+	]);
+	if (!userRaw || !pullRaw) return false;
+	try {
+		const login = (JSON.parse(userRaw) as { login?: unknown }).login;
+		const author = (JSON.parse(pullRaw) as { author?: { login?: unknown } }).author?.login;
+		return (
+			typeof login === "string" &&
+			typeof author === "string" &&
+			login.toLowerCase() === author.toLowerCase()
+		);
+	} catch {
+		return false;
+	}
+}
+
 export async function resolveCwdPr(exec: Exec, cwd: string): Promise<PrRef | undefined> {
 	const repo = await resolveRepo(exec, cwd);
 	if (!repo) return undefined;

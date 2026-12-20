@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Exec } from "./gh.ts";
 import {
+	authoredPull,
+	canMaintainRepo,
 	hasGhAuth,
 	listRemotes,
 	matchesRemote,
@@ -71,6 +73,33 @@ describe("matchesRemote", () => {
 	it("compares owner and repo case-insensitively", () => {
 		expect(matchesRemote([{ owner: "Autumn", repo: "Pi" }], "autumn", "pi")).toBe(true);
 		expect(matchesRemote([{ owner: "Autumn", repo: "Pi" }], "autumn", "other")).toBe(false);
+	});
+});
+
+describe("cross-repo access", () => {
+	it("allows a write-ish collaborator role", async () => {
+		const exec = fakeGit({
+			"gh repo view o/r --json viewerPermission": '{"viewerPermission":"WRITE"}',
+		});
+		expect(await canMaintainRepo(exec, "o", "r", "/tmp")).toBe(true);
+		const read = fakeGit({
+			"gh repo view o/r --json viewerPermission": '{"viewerPermission":"READ"}',
+		});
+		expect(await canMaintainRepo(read, "o", "r", "/tmp")).toBe(false);
+		expect(await canMaintainRepo(fakeGit({}), "o", "r", "/tmp")).toBe(false);
+	});
+
+	it("recognises the PR author even without repo write access", async () => {
+		const exec = fakeGit({
+			"gh api user": '{"login":"autumn"}',
+			"gh pr view 7 --repo o/r --json author": '{"author":{"login":"Autumn"}}',
+		});
+		expect(await authoredPull(exec, { owner: "o", repo: "r", number: 7 }, "/tmp")).toBe(true);
+		const other = fakeGit({
+			"gh api user": '{"login":"autumn"}',
+			"gh pr view 7 --repo o/r --json author": '{"author":{"login":"someone"}}',
+		});
+		expect(await authoredPull(other, { owner: "o", repo: "r", number: 7 }, "/tmp")).toBe(false);
 	});
 });
 

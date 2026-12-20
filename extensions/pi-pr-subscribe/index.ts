@@ -27,7 +27,7 @@ import { truncateToWidth } from "@earendil-works/pi-tui";
 import { Type, type Static } from "typebox";
 import { isBlocked, onBlockersChange } from "../_shared/blockers.ts";
 import { emitHookEvent } from "../_shared/hook-events.ts";
-import { extractPostedIds, extractPostedTarget, targetMatches } from "./capture.ts";
+import { extractPostedIds, extractPostedRepo, extractPostedTarget, targetMatches } from "./capture.ts";
 import { initCursor, OWN_POST_WINDOW_MS, type Cursor } from "./diff.ts";
 import {
 	SECOND_SESSION_TEXT,
@@ -48,6 +48,8 @@ import {
 import {
 	AUTH_HINT,
 	NO_PR_HINT,
+	authoredPull,
+	canMaintainRepo,
 	hasGhAuth,
 	listRemotes,
 	matchesRemote,
@@ -346,14 +348,6 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 			resolvedOwner ??= origin.owner;
 			resolvedRepo ??= origin.repo;
 		}
-		if (!options.crossRepo) {
-			if (!matchesRemote(remotes, resolvedOwner, resolvedRepo)) {
-				return {
-					error: `${resolvedOwner}/${resolvedRepo} is not a remote of this repository. subscribe_pr_activity only watches PRs in this repository's remotes; ask the user to run /subscribe ${resolvedOwner}/${resolvedRepo}#${number ?? "<n>"} if they want it.`,
-				};
-			}
-		}
-
 		let resolvedNumber = number;
 		if (resolvedNumber === undefined) {
 			const pull = await resolvePullForBranch(exec, cwd);
@@ -362,6 +356,17 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 		}
 		if (!Number.isInteger(resolvedNumber) || resolvedNumber <= 0) {
 			return { error: "pullNumber must be a positive integer." };
+		}
+		if (!options.crossRepo && !matchesRemote(remotes, resolvedOwner, resolvedRepo)) {
+			const ref = { owner: resolvedOwner, repo: resolvedRepo, number: resolvedNumber };
+			const allowed =
+				(await canMaintainRepo(exec, resolvedOwner, resolvedRepo, cwd)) ||
+				(await authoredPull(exec, ref, cwd));
+			if (!allowed) {
+				return {
+					error: `${resolvedOwner}/${resolvedRepo} is not a remote of this repository, and your gh login does not maintain it or author ${prKey(ref)}. subscribe_pr_activity watches PRs in this repository's remotes, repos you maintain, and PRs you opened; ask the user to run /subscribe ${resolvedOwner}/${resolvedRepo}#${resolvedNumber} if they want it.`,
+				};
+			}
 		}
 		return { target: { ref: { owner: resolvedOwner, repo: resolvedRepo, number: resolvedNumber }, remotes } };
 	}
@@ -713,14 +718,22 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 		if (typeof command !== "string" || !/\bgh\b/.test(command)) return;
 		const target = extractPostedTarget(command);
 		if (!target) return;
-		const ids = extractPostedIds(resultText(event.content));
+		const text = resultText(event.content);
+		const ids = extractPostedIds(text);
+		const outputRepo = extractPostedRepo(text);
 		const subs = listSubscriptions(currentSessionId || ctx.sessionManager.getSessionId());
 		if (subs.length === 0) return;
 		const cwdRepo = await resolveRepo(exec, ctx.cwd);
 		const at = Date.now();
 		let changed = false;
 		for (const sub of subs) {
-			if (!targetMatches(target, sub.ref, cwdRepo ?? undefined)) continue;
+			// A command run from another project's worktree names no repo; the URL
+			// `gh` printed does. Fall back to it when the session cwd's remote does
+			// not match the subscription.
+			const matches =
+				targetMatches(target, sub.ref, cwdRepo ?? undefined) ||
+				(outputRepo && targetMatches({ ...target, ...outputRepo }, sub.ref, undefined));
+			if (!matches) continue;
 			if (ids.length > 0) sub.cursor = addOwnIds(sub.cursor, ids);
 			else sub.ownPostAts = addOwnPostAt(sub.ownPostAts, at);
 			changed = true;
@@ -776,7 +789,9 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 		parameters: UnsubscribeParams,
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			bindContext(ctx);
-			const resolved = await resolveTarget(params, ctx.cwd, { crossRepo: false });
+			// Stopping a watch is safe to allow anywhere: a model-supplied repo can
+			// only end a subscription this session already holds, never start one.
+			const resolved = await resolveTarget(params, ctx.cwd, { crossRepo: true });
 			if (!resolved.target) {
 				return toolResult(resolved.error ?? "Could not resolve the pull request.", {
 					subscribed: false,

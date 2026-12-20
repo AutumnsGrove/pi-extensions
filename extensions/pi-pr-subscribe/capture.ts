@@ -29,6 +29,13 @@ const ID_PATTERNS: Array<{ kind: PostedTarget["kind"]; pattern: RegExp }> = [
 	{ kind: "review", pattern: /#pullrequestreview-(\d+)/g },
 ];
 
+/** The repository a printed pull-request URL names. */
+export function extractPostedRepo(output: string): { owner: string; repo: string } | undefined {
+	const match = /https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/pull\/\d+/.exec(output);
+	if (!match?.[1] || !match[2]) return undefined;
+	return { owner: match[1], repo: match[2] };
+}
+
 /** Ids from output text: fragment URLs first, then JSON bodies with a URL beside the id. */
 export function extractPostedIds(output: string): string[] {
 	const ids = new Set<string>();
