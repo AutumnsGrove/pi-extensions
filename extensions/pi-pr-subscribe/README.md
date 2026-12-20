@@ -234,10 +234,14 @@ the agent to read it. Three layers:
    for comments), and **every** interpolated field — body, file path, app name,
    author, URLs — runs through the same neutralizer, so an attacker-chosen path
    cannot close the envelope early.
-2. **The guard.** The tool only subscribes to a repo matching one of the session's
-   git remotes, and says why when it refuses. `owner`/`repo` are model-supplied
-   and the model cannot tell a user request from injected event text, so
-   cross-repo is possible only through the user's own `/subscribe owner/repo#n`.
+2. **The guard.** The tool subscribes to a repo matching one of the session's
+   git remotes, a repo the `gh` login has a write-ish collaborator role on
+   (admin, maintain, write, triage), or a PR the login authored — so a session
+   started in one project can watch a PR it just pushed from another project's
+   worktree. Any other repo is reachable only through the user's own
+   `/subscribe owner/repo#n`. `owner`/`repo` are model-supplied and the model
+   cannot tell a user request from injected event text, but an injected comment
+   cannot grant the login maintainer access to a repo it does not maintain.
 3. **The permission model.** A woken turn is an ordinary turn: `permissions`
    still gates every tool call and no extra grants are handed out.
 

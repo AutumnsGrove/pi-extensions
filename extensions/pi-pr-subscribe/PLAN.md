@@ -462,3 +462,25 @@ Two smaller things came with it, both about saying what happened:
   stopped by then, so a bookkeeping failure returns "unsubscribed, but the release
   could not be recorded (why)" rather than a thrown error that leaves the caller
   to guess. `PrReadyToMerge` is emitted only for a release that was recorded.
+
+### Subscribing from another project's worktree
+
+A session started in `projects/glimmer` sometimes works in a worktree of another
+project (`projects/harbor`) and pushes that PR. The tool refused the subscription
+because the target repo was not a remote of the session's original directory,
+even when the `gh` login was the maintainer on the PR.
+
+The guard now also accepts a repo the `gh` login has a write-ish collaborator
+role on (`ADMIN`, `MAINTAIN`, `WRITE`, `TRIAGE`), or a PR the login authored. The
+permission lookup goes through `gh` itself, so an injected comment cannot widen
+the set to an arbitrary external repo; repos the login only reads still need the
+user's `/subscribe owner/repo#n`. Unsubscribing is allowed anywhere because
+stopping a watch cannot start one.
+
+The own-post echo matcher follows the same case: when `gh` is run from another
+project's worktree, the command names only the PR number, so the PR URL in `gh`'s
+output supplies the repository for matching. The authoritative repo is chosen
+once — explicit target in the command, else the printed URL, else cwd — so one
+post can never mark same-numbered subscriptions in two repos as the session's own.
+An explicit owner/repo outside cwd's remotes requires `pullNumber`, since the
+branch lookup cannot see the other project's worktree.
