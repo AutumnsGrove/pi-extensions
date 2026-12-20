@@ -348,8 +348,17 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 			resolvedOwner ??= origin.owner;
 			resolvedRepo ??= origin.repo;
 		}
+		// A branch lookup only knows the session cwd's branch, so it cannot name a
+		// PR in another repository. Require the number there instead of asking cwd
+		// for its PR and borrowing the number for the target repo.
+		const explicitCrossRepo = Boolean(owner && repo) && !matchesRemote(remotes, resolvedOwner, resolvedRepo);
 		let resolvedNumber = number;
 		if (resolvedNumber === undefined) {
+			if (explicitCrossRepo) {
+				return {
+					error: `pullNumber is required when subscribing to ${resolvedOwner}/${resolvedRepo}, which is not a remote of this repository.`,
+				};
+			}
 			const pull = await resolvePullForBranch(exec, cwd);
 			if (!pull) return { error: NO_PR_HINT };
 			resolvedNumber = pull.number;
@@ -716,24 +725,22 @@ export default function piPrSubscribe(pi: ExtensionAPI): void {
 		if (!isBashToolResult(event) || event.isError === true) return;
 		const command = (event.input as { command?: unknown } | undefined)?.command;
 		if (typeof command !== "string" || !/\bgh\b/.test(command)) return;
-		const target = extractPostedTarget(command);
-		if (!target) return;
+		const posted = extractPostedTarget(command);
+		if (!posted) return;
 		const text = resultText(event.content);
 		const ids = extractPostedIds(text);
-		const outputRepo = extractPostedRepo(text);
+		// Choose the authoritative repo once: an explicit repo in the command wins,
+		// then the URL `gh` printed (a command run from another project's worktree
+		// names no repo), then the session cwd's remote.
+		const outputRepo = posted.owner && posted.repo ? undefined : extractPostedRepo(text);
+		const target = outputRepo ? { ...posted, ...outputRepo } : posted;
 		const subs = listSubscriptions(currentSessionId || ctx.sessionManager.getSessionId());
 		if (subs.length === 0) return;
 		const cwdRepo = await resolveRepo(exec, ctx.cwd);
 		const at = Date.now();
 		let changed = false;
 		for (const sub of subs) {
-			// A command run from another project's worktree names no repo; the URL
-			// `gh` printed does. Fall back to it when the session cwd's remote does
-			// not match the subscription.
-			const matches =
-				targetMatches(target, sub.ref, cwdRepo ?? undefined) ||
-				(outputRepo && targetMatches({ ...target, ...outputRepo }, sub.ref, undefined));
-			if (!matches) continue;
+			if (!targetMatches(target, sub.ref, cwdRepo ?? undefined)) continue;
 			if (ids.length > 0) sub.cursor = addOwnIds(sub.cursor, ids);
 			else sub.ownPostAts = addOwnPostAt(sub.ownPostAts, at);
 			changed = true;

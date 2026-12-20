@@ -479,4 +479,8 @@ stopping a watch cannot start one.
 
 The own-post echo matcher follows the same case: when `gh` is run from another
 project's worktree, the command names only the PR number, so the PR URL in `gh`'s
-output supplies the repository for matching.
+output supplies the repository for matching. The authoritative repo is chosen
+once — explicit target in the command, else the printed URL, else cwd — so one
+post can never mark same-numbered subscriptions in two repos as the session's own.
+An explicit owner/repo outside cwd's remotes requires `pullNumber`, since the
+branch lookup cannot see the other project's worktree.

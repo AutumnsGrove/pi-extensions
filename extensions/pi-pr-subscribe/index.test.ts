@@ -262,6 +262,14 @@ describe("subscribe_pr_activity", () => {
 		expect(getSubscription({ owner: "AutumnsGrove", repo: "other", number: 32 })).toBeDefined();
 	});
 
+	it("requires pullNumber when subscribing to another repository", async () => {
+		const h = load();
+		const result = await call(h, "subscribe_pr_activity", { owner: "AutumnsGrove", repo: "Harbor" });
+		expect(result.content[0]?.text).toContain("pullNumber is required");
+		expect(result.details).toMatchObject({ subscribed: false });
+		expect(listSubscriptions()).toHaveLength(0);
+	});
+
 	it("refuses a repository the gh login neither maintains nor authored", async () => {
 		const h = load();
 		const result = await call(h, "subscribe_pr_activity", { owner: "evil", repo: "x", pullNumber: 1 });
@@ -589,7 +597,7 @@ describe("own comments", () => {
 			toolName: "bash",
 			toolCallId: "c1",
 			input: { command: "gh pr comment 32 --body 'on it'" },
-			content: [{ type: "text", text: "https://github.com/o/r/pull/32#issuecomment-3550000001" }],
+			content: [{ type: "text", text: "https://github.com/AutumnsGrove/pi-extensions/pull/32#issuecomment-3550000001" }],
 			isError: false,
 		});
 		const sub = getSubscription(ref);
@@ -646,6 +654,38 @@ describe("own comments", () => {
 		expect(sub?.cursor.ownIds).toContain("3550000003");
 	});
 
+	it("credits a printed URL to one same-numbered subscription, not the cwd's", async () => {
+		const h = load();
+		await call(h, "subscribe_pr_activity");
+		await call(h, "subscribe_pr_activity", { owner: "AutumnsGrove", repo: "Harbor", pullNumber: 32 });
+		await h.emit("tool_result", {
+			toolName: "bash",
+			toolCallId: "c1",
+			input: { command: "gh pr comment 32 --body 'on it'" },
+			content: [{ type: "text", text: "https://github.com/AutumnsGrove/Harbor/pull/32" }],
+			isError: false,
+		});
+		expect(getSubscription(ref)?.ownPostAts).toBeUndefined();
+		expect(getSubscription({ owner: "AutumnsGrove", repo: "Harbor", number: 32 })?.ownPostAts).toHaveLength(1);
+	});
+
+	it("keeps an explicit repo in the command over a URL printed beside it", async () => {
+		const h = load();
+		await call(h, "subscribe_pr_activity");
+		await call(h, "subscribe_pr_activity", { owner: "AutumnsGrove", repo: "Harbor", pullNumber: 32 });
+		await h.emit("tool_result", {
+			toolName: "bash",
+			toolCallId: "c1",
+			input: {
+				command: "gh api repos/AutumnsGrove/Harbor/issues/32/comments -f body=hi",
+			},
+			content: [{ type: "text", text: "https://github.com/AutumnsGrove/pi-extensions/pull/32" }],
+			isError: false,
+		});
+		expect(getSubscription(ref)?.ownPostAts).toBeUndefined();
+		expect(getSubscription({ owner: "AutumnsGrove", repo: "Harbor", number: 32 })?.ownPostAts).toHaveLength(1);
+	});
+
 	it("does not open the echo window when the id was captured", async () => {
 		const h = load();
 		await call(h, "subscribe_pr_activity");
@@ -653,7 +693,7 @@ describe("own comments", () => {
 			toolName: "bash",
 			toolCallId: "c1",
 			input: { command: "gh pr comment 32 --body 'on it'" },
-			content: [{ type: "text", text: "https://github.com/o/r/pull/32#issuecomment-3550000002" }],
+			content: [{ type: "text", text: "https://github.com/AutumnsGrove/pi-extensions/pull/32#issuecomment-3550000002" }],
 			isError: false,
 		});
 		// The exact id already kills that echo; a window on top of it would only add
