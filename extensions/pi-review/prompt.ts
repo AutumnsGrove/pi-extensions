@@ -19,7 +19,7 @@ import { parseDiff, summarizeDiff } from "./diff.ts";
 /** How much raw diff the model sees inline before it is cut. */
 export const DIFF_BUDGET_CHARS = 120_000;
 
-/** Total guidance (REVIEW.md + AGENTS.md) included in the prompt. */
+/** Total guidance (REVIEW.md + AGENTS.md / AGENT.md) included in the prompt. */
 export const GUIDANCE_BUDGET_CHARS = 32_000;
 
 /**
@@ -118,7 +118,8 @@ function truncate(text: string, budget: number): { text: string; truncated: bool
 }
 
 function renderGuidance(guidance: GuidanceFile[], budget: number): string {
-	if (guidance.length === 0) return "No REVIEW.md or AGENTS.md was found on the base branch.";
+	if (guidance.length === 0)
+		return "No REVIEW.md, AGENTS.md or AGENT.md was found on the base branch.";
 	const parts: string[] = [];
 	let remaining = budget;
 	for (const [index, file] of guidance.entries()) {

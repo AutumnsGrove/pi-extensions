@@ -265,6 +265,17 @@ describe("loadGuidance", () => {
 		expect(files[0]!.text).toBe("Review rules");
 	});
 
+	it("loads the singular AGENT.md spelling as guidance", async () => {
+		// Lattice keeps its rules in AGENT.md; loading only AGENTS.md left the
+		// reviewer with a stub that points at a file it was never given.
+		const exec = fakeExec({
+			"git show base:AGENT.md": { stdout: "Agent rules" },
+		});
+		const files = await loadGuidance(exec, "/repo", "base");
+		expect(files.map((file) => file.path)).toEqual(["AGENT.md"]);
+		expect(files[0]!.text).toBe("Agent rules");
+	});
+
 	it("caps oversized guidance", async () => {
 		const exec = fakeExec({
 			"git show base:REVIEW.md": { stdout: "x".repeat(33_000) },

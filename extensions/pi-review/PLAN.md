@@ -422,7 +422,7 @@ Decisions made while building the runner, where it differs from the design above
   local dry run.
 - **The base commit is the only source of guidance.** The child runs with `-nc`,
   so `AGENTS.md`/`CLAUDE.md` from the merge-result checkout never load; the
-  extension reads `REVIEW.md`, `.github/REVIEW.md`, `AGENTS.md`, and
+  extension reads `REVIEW.md`, `.github/REVIEW.md`, `AGENTS.md`, `AGENT.md`, and
   `CLAUDE.md` from the base SHA instead.
 - **`PI_REVIEW_OUTPUT` is the result channel.** `submit_review` writes
   `{ dryRun, review, markdown, url }` there. `/pi-review run` reads it back; in
