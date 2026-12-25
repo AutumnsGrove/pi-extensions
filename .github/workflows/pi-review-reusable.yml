@@ -170,7 +170,7 @@ jobs:
           restored=""
           removed=""
           if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-            for path in REVIEW.md .github/REVIEW.md AGENTS.md CLAUDE.md; do
+            for path in REVIEW.md .github/REVIEW.md AGENTS.md AGENT.md CLAUDE.md; do
               if git cat-file -e "$base:$path" 2>/dev/null; then
                 mkdir -p "$(dirname "$path")"
                 # `git restore --worktree`, not `git show > file`: these paths

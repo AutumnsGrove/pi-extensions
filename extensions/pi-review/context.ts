@@ -5,9 +5,9 @@
  * `gh` (metadata + the exact PR diff); without one it reviews the current
  * branch against its merge base, which is what `/pi-review run` does locally.
  *
- * Guidance files (`REVIEW.md`, `AGENTS.md`, `CLAUDE.md`) are read from the
- * **base commit**, never from the PR head. A pull request must not be able to
- * rewrite the rules it is reviewed against.
+ * Guidance files (`REVIEW.md`, `AGENTS.md`, `AGENT.md`, `CLAUDE.md`) are read
+ * from the **base commit**, never from the PR head. A pull request must not be
+ * able to rewrite the rules it is reviewed against.
  */
 
 import {
@@ -66,7 +66,9 @@ export interface LoadTargetOptions {
 }
 
 const MAX_GUIDANCE_CHARS = 32_000;
-export const GUIDANCE_PATHS = ["REVIEW.md", ".github/REVIEW.md", "AGENTS.md", "CLAUDE.md"];
+// `AGENT.md` is the singular spelling some repositories use; both are loaded so
+// neither layout is left without its rules.
+export const GUIDANCE_PATHS = ["REVIEW.md", ".github/REVIEW.md", "AGENTS.md", "AGENT.md", "CLAUDE.md"];
 
 interface PullRequestView {
 	number?: number;

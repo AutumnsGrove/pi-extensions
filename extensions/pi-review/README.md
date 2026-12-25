@@ -30,7 +30,7 @@ Implemented and tested:
 - Diff parsing for `git diff` / `gh pr diff`, including added, deleted, renamed,
   binary, multi-hunk, and quoted-path cases.
 - Pull-request context from `gh` with a local `git` fallback; base-branch
-  guidance (`REVIEW.md`, `AGENTS.md`, `CLAUDE.md`) read from the **base commit**.
+  guidance (`REVIEW.md`, `AGENTS.md`, `AGENT.md`, `CLAUDE.md`) read from the **base commit**.
 - Prompt builder with a capped diff, fenced untrusted PR text, and explicit
   review instructions.
 - `/pi-review run`: local dry run that spawns the same headless agent the
@@ -132,7 +132,7 @@ Notes and limits:
 one is detected / `--pr` is given) in a **child `pi` process**:
 
 - `-ne -e <this extension>` — only this extension loads
-- `-na -nc` — no project trust, no `AGENTS.md`/`CLAUDE.md` from the checkout
+- `-na -nc` — no project trust, no `AGENTS.md`/`AGENT.md`/`CLAUDE.md` from the checkout
 - `-ns -np --no-themes --no-mcp --offline --no-session`
 - `--tools read,grep,find,ls,submit_review` (`bash` behind `--bash`)
 
@@ -617,10 +617,10 @@ stops are never recovered into a review.
   and every invisible code point becomes `[U+200B]`, which keeps a Trojan-Source
   finding reviewable without leaving a covert channel. Inline anchors were
   always validated against the untouched diff, so nothing moves.
-- Guidance reads `REVIEW.md`/`AGENTS.md` from the **base** commit, so a PR
+- Guidance reads `REVIEW.md`/`AGENTS.md`/`AGENT.md` from the **base** commit, so a PR
   cannot rewrite the rules it is reviewed against — and those files are put back
   into the checkout from the base commit before the review, so a reviewer that
-  opens `AGENTS.md` reads the base rules rather than the PR's rewrite. A file the
+  opens `AGENT.md` reads the base rules rather than the PR's rewrite. A file the
   base does not have is removed. The PR's edits remain in the diff, which is
   where a change to them belongs.
 - Text pi-review publishes is scrubbed of credential shapes first: a provider

@@ -71,7 +71,7 @@ describe("buildReviewPrompt", () => {
 
 	it("notes when guidance is missing", () => {
 		const prompt = buildReviewPrompt(target(), []);
-		expect(prompt.context).toContain("No REVIEW.md or AGENTS.md was found on the base branch.");
+		expect(prompt.context).toContain("No REVIEW.md, AGENTS.md or AGENT.md was found on the base branch.");
 	});
 
 	it("cuts an oversized diff and points at the checkout", () => {
