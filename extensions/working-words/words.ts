@@ -5,12 +5,13 @@
  * Pi draws the working row as `<indicator frame> <working message>`. The frame
  * advances every `intervalMs`, so a frame can be a whole phrase rather than
  * just a spinner glyph. This extension blanks the message and gives the
- * indicator frames that pair a spinner glyph with a rotating verb:
+ * indicator frames that pair a spinner glyph with a verb:
  *
  *   ⠋ Cooking…   ⠹ Fuzzing…   ⠇ Percolating…
  *
- * Each verb holds for `SPIN_CYCLES_PER_VERB` full turns of the spinner, so the
- * glyph keeps moving at a comfortable rate while the word stays readable.
+ * One verb is shown for `VERB_INTERVAL_MS`; the extension swaps the indicator's
+ * frames on a timer, so a long run stays calm instead of flickering through a
+ * new word every couple of seconds.
  *
  * Kept free of pi imports so it can be unit-tested directly.
  */
@@ -225,12 +226,11 @@ export const VERBS = [
 	"Zigzagging",
 ] as const;
 
-/**
- * One spinner cycle is 10 glyphs; at 100 ms per frame a cycle lasts a second.
- * Two cycles give each verb about two seconds on screen before it changes.
- */
-export const SPIN_CYCLES_PER_VERB = 2;
-export const FRAME_INTERVAL_MS = 100;
+/** The spinner tick; pi's own default is 80 ms. */
+export const FRAME_INTERVAL_MS = 80;
+
+/** How long one verb stays on screen before the next one takes its place. */
+export const VERB_INTERVAL_MS = 15_000;
 
 /** Colors a frame's parts; pi's working indicator renders custom frames verbatim. */
 export interface FramePalette {
@@ -257,26 +257,14 @@ export function shuffle<T>(
 }
 
 /**
- * Build the indicator frames: for each verb, a run of spinner glyphs paired
- * with the colored verb and its ellipsis, repeated for whole spin cycles.
+ * Build the indicator frames: one spinner cycle of colored glyphs paired with
+ * a single colored verb and its ellipsis.
  */
 export function buildFrames(
-	verbs: readonly string[],
+	verb: string,
 	palette: FramePalette,
-	glyphs: readonly string[] = SPINNER_GLYPHS,
-	cyclesPerVerb: number = SPIN_CYCLES_PER_VERB
+	glyphs: readonly string[] = SPINNER_GLYPHS
 ): string[] {
-	const frames: string[] = [];
-	if (glyphs.length === 0 || cyclesPerVerb <= 0) {
-		return frames;
-	}
-	for (const verb of verbs) {
-		const word = palette.word(`${verb}…`);
-		for (let cycle = 0; cycle < cyclesPerVerb; cycle++) {
-			for (const glyph of glyphs) {
-				frames.push(`${palette.glyph(glyph)} ${word}`);
-			}
-		}
-	}
-	return frames;
+	const word = palette.word(`${verb}…`);
+	return glyphs.map((glyph) => `${palette.glyph(glyph)} ${word}`);
 }

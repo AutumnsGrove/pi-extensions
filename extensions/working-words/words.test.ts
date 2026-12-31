@@ -3,8 +3,8 @@ import {
 	buildFrames,
 	FRAME_INTERVAL_MS,
 	shuffle,
-	SPIN_CYCLES_PER_VERB,
 	SPINNER_GLYPHS,
+	VERB_INTERVAL_MS,
 	VERBS,
 } from "./words.ts";
 
@@ -19,45 +19,24 @@ const taggedPalette = {
 };
 
 describe("buildFrames", () => {
-	it("pairs each glyph with the current verb and its ellipsis", () => {
-		expect(buildFrames(["Cooking"], plainPalette, ["a", "b"], 1)).toEqual([
-			"a Cooking…",
-			"b Cooking…",
-		]);
-	});
-
-	it("holds a verb for whole spinner cycles before moving on", () => {
-		expect(
-			buildFrames(["Cooking", "Fuzzing"], plainPalette, ["a", "b"], 2)
-		).toEqual([
-			"a Cooking…",
-			"b Cooking…",
-			"a Cooking…",
-			"b Cooking…",
-			"a Fuzzing…",
-			"b Fuzzing…",
-			"a Fuzzing…",
-			"b Fuzzing…",
-		]);
+	it("pairs every spinner glyph with the verb and its ellipsis", () => {
+		const frames = buildFrames("Cooking", plainPalette, ["a", "b"]);
+		expect(frames).toEqual(["a Cooking…", "b Cooking…"]);
 	});
 
 	it("colors the glyph and the word separately", () => {
-		expect(buildFrames(["Cooking"], taggedPalette, ["a"], 1)).toEqual([
+		expect(buildFrames("Cooking", taggedPalette, ["a"])).toEqual([
 			"<g>a</g> <w>Cooking…</w>",
 		]);
 	});
 
-	it("returns no frames without verbs, glyphs, or cycles", () => {
-		expect(buildFrames([], plainPalette)).toEqual([]);
-		expect(buildFrames(["Cooking"], plainPalette, [], 2)).toEqual([]);
-		expect(buildFrames(["Cooking"], plainPalette, ["a"], 0)).toEqual([]);
+	it("returns no frames without glyphs", () => {
+		expect(buildFrames("Cooking", plainPalette, [])).toEqual([]);
 	});
 
-	it("builds a frame for every verb using pi's default spinner", () => {
-		const frames = buildFrames(["Cooking", "Fuzzing"], plainPalette);
-		expect(frames).toHaveLength(
-			2 * SPINNER_GLYPHS.length * SPIN_CYCLES_PER_VERB
-		);
+	it("uses pi's default spinner by default", () => {
+		const frames = buildFrames("Cooking", plainPalette);
+		expect(frames).toHaveLength(SPINNER_GLYPHS.length);
 		expect(frames[0]).toBe(`${SPINNER_GLYPHS[0]} Cooking…`);
 	});
 });
@@ -101,7 +80,8 @@ describe("VERBS", () => {
 });
 
 describe("timing", () => {
-	it("gives each verb at least a second on screen", () => {
-		expect(SPIN_CYCLES_PER_VERB * SPINNER_GLYPHS.length * FRAME_INTERVAL_MS).toBeGreaterThanOrEqual(1000);
+	it("keeps each verb up long enough to read", () => {
+		expect(VERB_INTERVAL_MS).toBe(15_000);
+		expect(FRAME_INTERVAL_MS).toBe(80);
 	});
 });

@@ -22,8 +22,8 @@ the message with `ctx.ui.setWorkingMessage("")` and hands
 `ctx.ui.setWorkingIndicator()` frames that pair a spinner glyph with a verb:
 
 - The glyph keeps pi's braille spinner and accent color.
-- The word is muted, followed by `…`, and holds for two full spinner cycles
-  (~two seconds) before changing.
+- The word is muted, followed by `…`, and holds for fifteen seconds before the
+  extension swaps in the next verb.
 - The verb order is shuffled per session, so two open sessions do not recite the
   same list in lockstep.
 
@@ -36,12 +36,12 @@ The look lives in one place, [`words.ts`](./words.ts):
 
 - `VERBS` — Claude Code's spinner verb list plus `Fuzzing`, as bare words; the
   ellipsis is appended when building frames (`verb + '…'`, same as Claude Code).
-- `SPIN_CYCLES_PER_VERB` — how many full spinner turns each word holds.
+- `VERB_INTERVAL_MS` — how long each word holds (15 seconds).
 - `FRAME_INTERVAL_MS` — the spinner tick; the default matches pi's own spinner.
 
 ## Caveats
 
 - Custom indicator frames are rendered verbatim, so the glyph and word colors
-  are resolved from the active theme when the session starts. A mid-session
-  theme change shows the old colors until `/reload` or a new session.
+  are resolved from the active theme. A theme switch shows the old colors until
+  the next verb swap or `/reload`.
 - Edits to the word list need `/reload` (or a restart) to take effect.

@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 import workingWords from "./index.ts";
-import { FRAME_INTERVAL_MS, VERBS } from "./words.ts";
+import { FRAME_INTERVAL_MS, VERB_INTERVAL_MS, VERBS } from "./words.ts";
 
 type Handler = (event: unknown, ctx: unknown) => unknown;
 
@@ -57,14 +57,20 @@ const createCtx = (overrides: Record<string, unknown> = {}) => {
 	return { ctx, setWorkingMessage, setWorkingIndicator, notify };
 };
 
-/** Every verb appears as a muted word with an ellipsis across the frames. */
-const frameWords = (frames: string[]): string[] =>
-	frames
-		.map((frame) => /<muted>(.*?)<\/>/.exec(frame)?.[1])
-		.filter((word): word is string => word !== undefined);
+type IndicatorOptions = { frames: string[]; intervalMs: number };
+
+/** The raw verb shown in a frame list. */
+const frameVerb = (frames: string[]): string | undefined => {
+	const word = /<muted>(.*?)…<\/>/.exec(frames[0] ?? "")?.[1];
+	return word;
+};
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("workingWords", () => {
-	it("blanks the working message and installs verb frames on session start", () => {
+	it("blanks the working message and shows one verb's spinner frames on start", () => {
 		const mock = createMockPi();
 		workingWords(mock.pi);
 		const { ctx, setWorkingMessage, setWorkingIndicator } = createCtx();
@@ -73,16 +79,37 @@ describe("workingWords", () => {
 
 		expect(setWorkingMessage).toHaveBeenCalledWith("");
 		expect(setWorkingIndicator).toHaveBeenCalledTimes(1);
-		const options = setWorkingIndicator.mock.calls[0]?.[0] as {
-			frames: string[];
-			intervalMs: number;
-		};
+		const options = setWorkingIndicator.mock
+			.calls[0]?.[0] as IndicatorOptions;
 		expect(options.intervalMs).toBe(FRAME_INTERVAL_MS);
-		expect(options.frames.length).toBeGreaterThan(0);
+		expect(options.frames).toHaveLength(10);
 		expect(options.frames[0]).toMatch(/^<accent>.+<\/> <muted>.+…<\/>$/);
-		expect(new Set(frameWords(options.frames))).toEqual(
-			new Set(VERBS.map((verb) => `${verb}…`))
+		// Every frame in the cycle shows the same verb.
+		const words = options.frames.map(
+			(frame) => /<muted>(.*?)<\/>/.exec(frame)?.[1]
 		);
+		expect(new Set(words).size).toBe(1);
+		expect(VERBS).toContain(frameVerb(options.frames));
+	});
+
+	it("swaps to a different verb after the interval", () => {
+		vi.useFakeTimers();
+		const mock = createMockPi();
+		workingWords(mock.pi);
+		const { ctx, setWorkingIndicator } = createCtx();
+
+		mock.handlers.get("session_start")?.({}, ctx);
+		expect(setWorkingIndicator).toHaveBeenCalledTimes(1);
+
+		vi.advanceTimersByTime(VERB_INTERVAL_MS - 1);
+		expect(setWorkingIndicator).toHaveBeenCalledTimes(1);
+
+		vi.advanceTimersByTime(1);
+		expect(setWorkingIndicator).toHaveBeenCalledTimes(2);
+		const second = setWorkingIndicator.mock.calls[1]?.[0] as IndicatorOptions;
+		expect(second.intervalMs).toBe(FRAME_INTERVAL_MS);
+		expect(second.frames).toHaveLength(10);
+		expect(frameVerb(second.frames)).toBeDefined();
 	});
 
 	it("does not touch the working row outside a terminal", () => {
@@ -94,12 +121,15 @@ describe("workingWords", () => {
 		});
 
 		mock.handlers.get("session_start")?.({}, ctx);
+		vi.useFakeTimers();
+		vi.advanceTimersByTime(VERB_INTERVAL_MS * 2);
 
 		expect(setWorkingMessage).not.toHaveBeenCalled();
 		expect(setWorkingIndicator).not.toHaveBeenCalled();
 	});
 
 	it("toggles off to pi's defaults and back on with /working-words", async () => {
+		vi.useFakeTimers();
 		const mock = createMockPi();
 		workingWords(mock.pi);
 		const { ctx, setWorkingMessage, setWorkingIndicator, notify } = createCtx();
@@ -110,6 +140,10 @@ describe("workingWords", () => {
 		expect(setWorkingIndicator).toHaveBeenLastCalledWith();
 		expect(notify).toHaveBeenLastCalledWith("Working words off", "info");
 
+		const callsWhileOff = setWorkingIndicator.mock.calls.length;
+		vi.advanceTimersByTime(VERB_INTERVAL_MS * 2);
+		expect(setWorkingIndicator).toHaveBeenCalledTimes(callsWhileOff);
+
 		await command?.handler("", ctx);
 		expect(setWorkingMessage).toHaveBeenLastCalledWith("");
 		expect(setWorkingIndicator).toHaveBeenLastCalledWith(
@@ -118,16 +152,18 @@ describe("workingWords", () => {
 		expect(notify).toHaveBeenLastCalledWith("Working words on", "info");
 	});
 
-	it("starts off again after an explicit off even when /working-words toggles", async () => {
+	it("stops rotating on session shutdown", () => {
+		vi.useFakeTimers();
 		const mock = createMockPi();
 		workingWords(mock.pi);
-		const { ctx, setWorkingMessage } = createCtx();
-		const command = mock.commands.get("working-words");
+		const { ctx, setWorkingIndicator } = createCtx();
 
-		await command?.handler("off", ctx);
-		// The extension state is off; a plain toggle should turn it on.
-		await command?.handler("", ctx);
-		expect(setWorkingMessage).toHaveBeenLastCalledWith("");
+		mock.handlers.get("session_start")?.({}, ctx);
+		mock.handlers.get("session_shutdown")?.({}, ctx);
+		const calls = setWorkingIndicator.mock.calls.length;
+
+		vi.advanceTimersByTime(VERB_INTERVAL_MS * 3);
+		expect(setWorkingIndicator).toHaveBeenCalledTimes(calls);
 	});
 
 	it("rejects unknown arguments without changing state", async () => {
