@@ -1,7 +1,8 @@
 # working-words
 
 A rotating cast of quirky verbs on pi's working line, in place of the plain
-`Working`:
+`Working`. The verbs are Claude Code's defaults (v2.1.88's
+`src/constants/spinnerVerbs.ts`, 187 of them, plus `Fuzzing`):
 
 ```
 ⠋ Cooking…    ⠹ Fuzzing…    ⠇ Percolating…    ⠋ Reticulating…
@@ -33,8 +34,8 @@ working row during compaction or retries is pi's own and is left alone.
 
 The look lives in one place, [`words.ts`](./words.ts):
 
-- `VERBS` — the list of bare present participles; the ellipsis is appended when
-  building frames.
+- `VERBS` — Claude Code's spinner verb list plus `Fuzzing`, as bare words; the
+  ellipsis is appended when building frames (`verb + '…'`, same as Claude Code).
 - `SPIN_CYCLES_PER_VERB` — how many full spinner turns each word holds.
 - `FRAME_INTERVAL_MS` — the spinner tick; the default matches pi's own spinner.
 

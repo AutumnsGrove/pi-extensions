@@ -87,10 +87,16 @@ describe("shuffle", () => {
 describe("VERBS", () => {
 	it("lists unique single words", () => {
 		expect(new Set(VERBS).size).toBe(VERBS.length);
-		expect(VERBS.length).toBeGreaterThanOrEqual(12);
+		expect(VERBS.length).toBeGreaterThanOrEqual(100);
 		for (const verb of VERBS) {
-			expect(verb).toMatch(/^[A-Z][a-z]+$/);
+			// Claude Code's list includes hyphenated, accented, and apostrophe words.
+			expect(verb).toMatch(/^[A-Z][\p{L}'-]+$/u);
 		}
+	});
+
+	it("keeps the favourites she asked for", () => {
+		expect(VERBS).toContain("Cooking");
+		expect(VERBS).toContain("Fuzzing");
 	});
 });
 
