@@ -60,7 +60,8 @@ export default function workingWords(pi: ExtensionAPI): void {
 		}
 		const verb = order[next % order.length] as string;
 		next++;
-		ctx.ui.setWorkingMessage("");
+		// Only the indicator changes on rotation; blanking the message again here
+		// would clobber a working message another extension set for its run.
 		ctx.ui.setWorkingIndicator({
 			frames: buildFrames(verb, paletteFor(ctx.ui.theme)),
 			intervalMs: FRAME_INTERVAL_MS,
@@ -80,6 +81,7 @@ export default function workingWords(pi: ExtensionAPI): void {
 		activeCtx = ctx;
 		order = shuffle(VERBS);
 		next = 0;
+		ctx.ui.setWorkingMessage("");
 		paintNext(ctx);
 		rotator = setInterval(() => {
 			if (activeCtx) {

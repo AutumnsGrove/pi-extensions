@@ -92,20 +92,23 @@ describe("workingWords", () => {
 		expect(VERBS).toContain(frameVerb(options.frames));
 	});
 
-	it("swaps to a different verb after the interval", () => {
+	it("swaps to a different verb after the interval without re-blanking the message", () => {
 		vi.useFakeTimers();
 		const mock = createMockPi();
 		workingWords(mock.pi);
-		const { ctx, setWorkingIndicator } = createCtx();
+		const { ctx, setWorkingMessage, setWorkingIndicator } = createCtx();
 
 		mock.handlers.get("session_start")?.({}, ctx);
 		expect(setWorkingIndicator).toHaveBeenCalledTimes(1);
+		expect(setWorkingMessage).toHaveBeenCalledTimes(1);
 
 		vi.advanceTimersByTime(VERB_INTERVAL_MS - 1);
 		expect(setWorkingIndicator).toHaveBeenCalledTimes(1);
 
 		vi.advanceTimersByTime(1);
 		expect(setWorkingIndicator).toHaveBeenCalledTimes(2);
+		// Another extension may have set its own message; rotation leaves it be.
+		expect(setWorkingMessage).toHaveBeenCalledTimes(1);
 		const second = setWorkingIndicator.mock.calls[1]?.[0] as IndicatorOptions;
 		expect(second.intervalMs).toBe(FRAME_INTERVAL_MS);
 		expect(second.frames).toHaveLength(10);
